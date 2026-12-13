@@ -69,10 +69,15 @@ class BackupCreateWorker(private val context: Context, workerParams: WorkerParam
                 withContext(Dispatchers.IO) {
                     backupCreatorFactory.create(isAutoBackup = isAutoBackup).backup(uri, options)
                 }
-            if (!isAutoBackup) {
-                notifier.showBackupComplete(UniFile.fromUri(context, location.toUri())!!)
+            val local = location.toUri()
+            enviarParaDrive(local)
+            if (local.scheme == "file") {
+                // Seiten: cópia temporária feita só para mandar ao Drive (botão "Enviar backup agora").
+                // Não dá para compartilhar um arquivo interno pela notificação, então ela é apagada aqui.
+                local.path?.let { java.io.File(it).delete() }
+            } else if (!isAutoBackup) {
+                notifier.showBackupComplete(UniFile.fromUri(context, local)!!)
             }
-            enviarParaDrive(location.toUri())
             Result.success()
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e)

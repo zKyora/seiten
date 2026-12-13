@@ -43,7 +43,7 @@ class SeitenDrive(private val context: Context) {
     @Serializable
     data class Arquivo(
         val id: String,
-        val name: String,
+        val name: String = "",
         val size: String? = null,
         val createdTime: String? = null,
     )
