@@ -1,13 +1,14 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="160dp"
-    android:height="165dp"
-    android:viewportWidth="180"
-    android:viewportHeight="186">
-  <!-- Torii: portal de santuário. Viga de cima em âmbar, o resto em branco. -->
-  <group android:translateX="-126" android:translateY="-123">
-    <path android:fillColor="#FFFFFFFF" android:pathData="M126.4,148.8 Q216,123.2 305.6,148.8 L305.6,174.4 Q216,148.8 126.4,174.4 Z"/>
-    <path android:fillColor="#FFFFFFFF" android:pathData="M152,200 L280,200 L280,219.2 L152,219.2 Z"/>
-    <path android:fillColor="#FFFFFFFF" android:pathData="M168,168 L190.4,168 L190.4,308.8 L168,308.8 Z"/>
-    <path android:fillColor="#FFFFFFFF" android:pathData="M241.6,168 L264,168 L264,308.8 L241.6,308.8 Z"/>
+    android:height="147dp"
+    android:viewportWidth="196"
+    android:viewportHeight="180">
+  <!-- Torii: portal de santuário. Viga de cima (kasagi) em âmbar, o resto em branco. -->
+  <group android:translateX="-118" android:translateY="-132">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M118,132 Q216,156 314,132 L308,160 Q216,180 124,160 Z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M140,198 L292,198 L292,218 L140,218 Z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M207,170 L225,170 L225,198 L207,198 Z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M162,168 L186,168 L190,312 L158,312 Z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M246,168 L270,168 L274,312 L242,312 Z"/>
   </group>
 </vector>
