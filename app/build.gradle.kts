@@ -224,6 +224,9 @@ dependencies {
     implementation(projects.presentationWidget)
     implementation(projects.telemetry)
 
+    // Seiten: login Google para o backup no Drive
+    implementation("com.google.android.gms:play-services-auth:21.3.0")
+
     // Compose
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.foundation)

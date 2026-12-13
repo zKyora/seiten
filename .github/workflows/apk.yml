@@ -50,7 +50,7 @@ jobs:
           keyAlias: seiten
           keyPassword: ${{ secrets.SEITEN_KEYSTORE_PASSWORD }}
           SEITEN_VERSION_CODE: ${{ github.run_number }}
-        run: ./gradlew assembleRelease :app:testReleaseUnitTest --tests 'dev.kyora.*' --tests 'eu.kanade.tachiyomi.data.backup.*'
+        run: ./gradlew assembleRelease :app:testDebugUnitTest --tests 'dev.kyora.*' --tests 'eu.kanade.tachiyomi.data.backup.*' verifySqlDelightMigration
 
       - uses: actions/upload-artifact@v4
         with:

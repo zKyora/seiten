@@ -11,11 +11,13 @@ import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.ForegroundInfo
+import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.hippo.unifile.UniFile
+import dev.kyora.seiten.drive.SeitenDrive
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.data.backup.BackupNotifier
 import eu.kanade.tachiyomi.data.backup.restore.BackupRestoreWorker
@@ -33,7 +35,6 @@ import mihon.core.metro.metroGraph
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.storage.service.StorageManager
 import java.util.concurrent.TimeUnit
-
 class BackupCreateWorker(private val context: Context, workerParams: WorkerParameters) :
     CoroutineWorker(context, workerParams) {
 
@@ -71,6 +72,7 @@ class BackupCreateWorker(private val context: Context, workerParams: WorkerParam
             if (!isAutoBackup) {
                 notifier.showBackupComplete(UniFile.fromUri(context, location.toUri())!!)
             }
+            enviarParaDrive(location.toUri())
             Result.success()
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e)
@@ -78,6 +80,20 @@ class BackupCreateWorker(private val context: Context, workerParams: WorkerParam
             Result.failure()
         } finally {
             context.cancelNotification(Notifications.ID_BACKUP_PROGRESS)
+        }
+    }
+
+    // Seiten: com o Drive ligado, toda cópia (automática ou manual) também vai para a pasta Seiten do Drive.
+    // Se falhar, o backup local continua valendo e o erro aparece na tela do Drive.
+    private suspend fun enviarParaDrive(local: Uri) {
+        val drive = SeitenDrive(context)
+        if (!drive.ativo) return
+        try {
+            val arquivo = UniFile.fromUri(context, local) ?: return
+            val dados = withContext(Dispatchers.IO) { arquivo.openInputStream().use { it.readBytes() } }
+            drive.enviar(dados, drive.nomeNoDrive(arquivo.name ?: BackupCreator.getFilename()))
+        } catch (e: Exception) {
+            logcat(LogPriority.WARN, e) { "Não foi possível enviar o backup para o Drive" }
         }
     }
 
@@ -107,6 +123,7 @@ class BackupCreateWorker(private val context: Context, workerParams: WorkerParam
             val interval = prefInterval ?: backupPreferences.backupInterval.get()
             if (interval > 0) {
                 val constraints = Constraints(
+                    requiredNetworkType = if (SeitenDrive(context).ativo) NetworkType.CONNECTED else NetworkType.NOT_REQUIRED,
                     requiresBatteryNotLow = true,
                 )
 

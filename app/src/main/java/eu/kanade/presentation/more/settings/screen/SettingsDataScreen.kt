@@ -42,6 +42,8 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import com.hippo.unifile.UniFile
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.data.CreateBackupScreen
+import dev.kyora.seiten.drive.SeitenDrive
+import dev.kyora.seiten.drive.SeitenDriveScreen
 import dev.kyora.seiten.importacao.ImportarSeitenScreen
 import eu.kanade.presentation.more.settings.screen.data.RestoreBackupScreen
 import eu.kanade.presentation.more.settings.screen.data.StorageInfo
@@ -254,6 +256,12 @@ object SettingsDataScreen : SearchableSettings {
                     )
                 },
 
+                // Seiten: backup também no Google Drive
+                Preference.PreferenceItem.TextPreference(
+                    title = "Backup no Google Drive",
+                    subtitle = if (SeitenDrive(context).ativo) "Ligado: cada backup vai para a pasta Seiten" else "Desligado",
+                    onClick = { navigator.push(SeitenDriveScreen()) },
+                ),
                 // Seiten: importar do app antigo (servidor Suwayomi no PC)
                 Preference.PreferenceItem.TextPreference(
                     title = "Importar do Seiten antigo",
