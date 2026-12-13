@@ -54,7 +54,7 @@ class ReaderPreferences(
         65,
     )
 
-    val showReadingMode: Preference<Boolean> = preferenceStore.getBoolean("pref_show_reading_mode", true)
+    val showReadingMode: Preference<Boolean> = preferenceStore.getBoolean("pref_show_reading_mode", false)
 
     val fullscreen: Preference<Boolean> = preferenceStore.getBoolean("fullscreen", true)
 
@@ -64,7 +64,8 @@ class ReaderPreferences(
 
     val defaultReadingMode: Preference<Int> = preferenceStore.getInt(
         "pref_default_reading_mode_key",
-        ReadingMode.RIGHT_TO_LEFT.flagValue,
+        // Torii: obra nova abre em rolagem contínua (tira longa), como no Seiten antigo
+        ReadingMode.WEBTOON.flagValue,
     )
 
     val defaultOrientationType: Preference<Int> = preferenceStore.getInt(
@@ -189,7 +190,7 @@ class ReaderPreferences(
 
     val showNavigationOverlayNewUser: Preference<Boolean> = preferenceStore.getBoolean(
         "reader_navigation_overlay_new_user",
-        true,
+        false,
     )
 
     val showNavigationOverlayOnStart: Preference<Boolean> = preferenceStore.getBoolean(

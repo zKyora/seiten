@@ -14,11 +14,11 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.AppBarTitle
-import eu.kanade.presentation.components.DownloadDropdownMenu
 import eu.kanade.presentation.manga.DownloadAction
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Download
 import mihon.icons.materialsymbols.rounded.FilterList
+import mihon.icons.materialsymbols.rounded.MoreVert
 import mihon.icons.materialsymbols.rounded.FlipToBack
 import mihon.icons.materialsymbols.rounded.SelectAll
 import tachiyomi.i18n.MR
@@ -63,13 +63,23 @@ fun MangaToolbar(
             .copy(alpha = if (isActionMode) 1f else backgroundAlphaProvider()),
         navigateUp = navigateUp,
         actions = {
+            // Torii: baixar e "mais opções" abrem folhas no formato do Seiten antigo, não menus suspensos
             var downloadExpanded by remember { mutableStateOf(false) }
-            if (onClickDownload != null) {
-                val onDismissRequest = { downloadExpanded = false }
-                DownloadDropdownMenu(
-                    expanded = downloadExpanded,
-                    onDismissRequest = onDismissRequest,
-                    onDownloadClicked = onClickDownload,
+            var opcoesAbertas by remember { mutableStateOf(false) }
+            if (onClickDownload != null && downloadExpanded) {
+                dev.kyora.seiten.obra.FolhaBaixar(
+                    aoEscolher = onClickDownload,
+                    aoFechar = { downloadExpanded = false },
+                )
+            }
+            if (opcoesAbertas) {
+                dev.kyora.seiten.obra.FolhaOpcoesObra(
+                    aoAtualizar = onClickRefresh,
+                    aoCategorias = onClickEditCategory,
+                    aoMigrar = onClickMigrate,
+                    aoCompartilhar = onClickShare,
+                    aoAnotacoes = onClickEditNotes,
+                    aoFechar = { opcoesAbertas = false },
                 )
             }
 
@@ -111,39 +121,10 @@ fun MangaToolbar(
                         ),
                     )
                     add(
-                        AppBar.OverflowAction(
-                            title = stringResource(MR.strings.action_webview_refresh),
-                            onClick = onClickRefresh,
-                        ),
-                    )
-                    if (onClickEditCategory != null) {
-                        add(
-                            AppBar.OverflowAction(
-                                title = stringResource(MR.strings.action_edit_categories),
-                                onClick = onClickEditCategory,
-                            ),
-                        )
-                    }
-                    if (onClickMigrate != null) {
-                        add(
-                            AppBar.OverflowAction(
-                                title = stringResource(MR.strings.action_migrate),
-                                onClick = onClickMigrate,
-                            ),
-                        )
-                    }
-                    if (onClickShare != null) {
-                        add(
-                            AppBar.OverflowAction(
-                                title = stringResource(MR.strings.action_share),
-                                onClick = onClickShare,
-                            ),
-                        )
-                    }
-                    add(
-                        AppBar.OverflowAction(
-                            title = stringResource(MR.strings.action_notes),
-                            onClick = onClickEditNotes,
+                        AppBar.Action(
+                            title = "Mais opções",
+                            icon = MaterialSymbols.Rounded.MoreVert,
+                            onClick = { opcoesAbertas = true },
                         ),
                     )
                 },

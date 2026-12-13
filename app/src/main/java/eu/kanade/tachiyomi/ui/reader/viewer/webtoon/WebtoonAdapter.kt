@@ -46,7 +46,10 @@ class WebtoonAdapter(val viewer: WebtoonViewer) : RecyclerView.Adapter<RecyclerV
         chapters.prevChapter?.pages?.let(newItems::addAll)
 
         // Skip transition page if the chapter is loaded & current page is not a transition page
-        if (prevHasMissingChapters || forceTransition || chapters.prevChapter?.state !is ReaderChapter.State.Loaded) {
+        // Torii: no primeiro capítulo não mostra a página "Não há capítulo anterior"; a obra começa direto
+        if (chapters.prevChapter != null &&
+            (prevHasMissingChapters || forceTransition || chapters.prevChapter.state !is ReaderChapter.State.Loaded)
+        ) {
             newItems.add(ChapterTransition.Prev(chapters.currChapter, chapters.prevChapter))
         }
 

@@ -103,6 +103,8 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
 
     @Inject private lateinit var libraryPreferences: LibraryPreferences
 
+    @Inject private lateinit var readerPreferences: eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
+
     // Lazy: only the image loader uses these, and process starts without UI (workers, receivers) never build it
     @Inject private lateinit var coverCache: Lazy<CoverCache>
 
@@ -202,6 +204,7 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
             .launchIn(scope)
 
         aplicarVisualDoTorii()
+        aplicarLeitorDoTorii()
         // Torii: troca as categorias antigas pelas seções de status (uma vez só)
         scope.launch(kotlinx.coroutines.Dispatchers.IO) {
             runCatching { graph.statusCategorias.migrarUmaVez() }
@@ -238,6 +241,17 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
         libraryPreferences.displayMode.set(LibraryDisplayMode.ComfortableGrid)
         libraryPreferences.portraitColumns.set(3)
         prefs.edit().putBoolean("visual_aplicado", true).apply()
+    }
+
+    /** Torii: leitor como no Seiten antigo — rolagem por padrão, sem o aviso do modo nem as zonas de toque coloridas. */
+    private fun aplicarLeitorDoTorii() {
+        val prefs = getSharedPreferences("torii", MODE_PRIVATE)
+        if (prefs.getBoolean("leitor_aplicado_v1", false)) return
+        readerPreferences.defaultReadingMode.set(eu.kanade.tachiyomi.ui.reader.setting.ReadingMode.WEBTOON.flagValue)
+        readerPreferences.showReadingMode.set(false)
+        readerPreferences.showNavigationOverlayNewUser.set(false)
+        readerPreferences.showNavigationOverlayOnStart.set(false)
+        prefs.edit().putBoolean("leitor_aplicado_v1", true).apply()
     }
 
     private fun initializeMigrator() {

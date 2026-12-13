@@ -26,7 +26,6 @@ import eu.kanade.domain.manga.model.toSManga
 import eu.kanade.presentation.browse.components.RemoveMangaDialog
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.components.NavigatorAdaptiveSheet
-import eu.kanade.presentation.manga.ChapterSettingsDialog
 import eu.kanade.presentation.manga.DuplicateMangaDialog
 import eu.kanade.presentation.manga.EditCoverAction
 import eu.kanade.presentation.manga.MangaScreen
@@ -224,18 +223,17 @@ class MangaScreen(
                     onDismissRequest = onDismissRequest,
                 )
             }
-            MangaViewModel.Dialog.SettingsSheet -> ChapterSettingsDialog(
-                onDismissRequest = onDismissRequest,
+            // Torii: folha "Capítulos" do Seiten antigo, com as versões (official/unofficial) direto nela
+            MangaViewModel.Dialog.SettingsSheet -> dev.kyora.seiten.obra.FolhaCapitulos(
                 manga = successState.manga,
-                onDownloadFilterChanged = viewModel::setDownloadedFilter,
-                onUnreadFilterChanged = viewModel::setUnreadFilter,
-                onBookmarkedFilterChanged = viewModel::setBookmarkedFilter,
-                onSortModeChanged = viewModel::setSorting,
-                onDisplayModeChanged = viewModel::setDisplayMode,
-                onSetAsDefault = viewModel::setCurrentSettingsAsDefault,
-                onResetToDefault = viewModel::resetToDefaultSettings,
-                scanlatorFilterActive = successState.scanlatorFilterActive,
-                onScanlatorFilterClicked = { showScanlatorsDialog = true },
+                disponiveis = successState.availableScanlators,
+                excluidas = successState.excludedScanlators,
+                aoMudarNaoLidos = viewModel::setUnreadFilter,
+                aoMudarBaixados = viewModel::setDownloadedFilter,
+                aoMudarFavoritos = viewModel::setBookmarkedFilter,
+                aoMudarOrdem = viewModel::setSorting,
+                aoMudarVersoes = viewModel::setExcludedScanlators,
+                aoFechar = onDismissRequest,
             )
             MangaViewModel.Dialog.TrackSheet -> {
                 NavigatorAdaptiveSheet(
