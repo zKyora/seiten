@@ -83,6 +83,11 @@ jobs:
           target: google_apis
           disable-animations: true
           script: bash scripts/diagnostico.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: telas
+          path: telas/
 
   publicar:
     needs: testar
@@ -91,11 +96,11 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: apks
-      - run: mv app-arm64-v8a-release.apk "Seiten-${{ github.run_number }}.apk"
+      - run: mv app-arm64-v8a-release.apk "Torii-${{ github.run_number }}.apk"
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
-          name: Seiten ${{ github.run_number }}
+          name: Torii ${{ github.run_number }}
           body: ${{ github.event.head_commit.message }}
-          files: Seiten-${{ github.run_number }}.apk
+          files: Torii-${{ github.run_number }}.apk
           make_latest: true

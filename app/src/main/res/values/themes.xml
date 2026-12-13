@@ -132,6 +132,46 @@
     </style>
 
     <!--== Tokyo Night Theme ==-->
+    <!--== Torii (padrão do app) ==-->
+    <style name="Theme.Tachiyomi.Torii">
+        <!-- Theme Colors -->
+        <item name="colorPrimary">@color/torii_primary</item>
+        <item name="colorOnPrimary">@color/torii_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/torii_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/torii_onPrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/torii_inversePrimary</item>
+        <item name="colorSecondary">@color/torii_secondary</item>
+        <item name="colorOnSecondary">@color/torii_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/torii_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/torii_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/torii_tertiary</item>
+        <item name="colorOnTertiary">@color/torii_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/torii_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/torii_onTertiaryContainer</item>
+        <item name="android:colorBackground">@color/torii_background</item>
+        <item name="colorOnBackground">@color/torii_onBackground</item>
+        <item name="colorSurface">@color/torii_surface</item>
+        <item name="colorOnSurface">@color/torii_onSurface</item>
+        <item name="colorSurfaceVariant">@color/torii_surfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/torii_onSurfaceVariant</item>
+        <item name="colorSurfaceInverse">@color/torii_inverseSurface</item>
+        <item name="colorOnSurfaceInverse">@color/torii_inverseOnSurface</item>
+        <item name="colorError">@color/torii_error</item>
+        <item name="colorOnError">@color/torii_onError</item>
+        <item name="colorErrorContainer">@color/torii_errorContainer</item>
+        <item name="colorOnErrorContainer">@color/torii_onErrorContainer</item>
+        <item name="colorOutline">@color/torii_outline</item>
+        <item name="colorOutlineVariant">@color/torii_outlineVariant</item>
+        <item name="scrimBackground">@color/torii_scrim</item>
+        <item name="colorSurfaceBright">@color/torii_surfaceBright</item>
+        <item name="colorSurfaceDim">@color/torii_surfaceDim</item>
+        <item name="colorSurfaceContainer">@color/torii_surfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/torii_surfaceContainerHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/torii_surfaceContainerHighest</item>
+        <item name="colorSurfaceContainerLow">@color/torii_surfaceContainerLow</item>
+        <item name="colorSurfaceContainerLowest">@color/torii_surfaceContainerLowest</item>
+    </style>
+
     <style name="Theme.Tachiyomi.TokyoNight">
         <!-- Theme Colors -->
         <item name="colorPrimary">@color/tokyonight_primary</item>

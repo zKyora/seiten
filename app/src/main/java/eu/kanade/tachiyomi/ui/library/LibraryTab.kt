@@ -29,6 +29,7 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.library.DeleteLibraryMangaDialog
 import eu.kanade.presentation.library.LibrarySettingsDialog
+import eu.kanade.presentation.library.components.ContinuarCard
 import eu.kanade.presentation.library.components.LibraryContent
 import eu.kanade.presentation.library.components.LibraryToolbar
 import eu.kanade.presentation.manga.components.LibraryBottomActionMenu
@@ -90,6 +91,7 @@ data object LibraryTab : Tab {
         val viewModel = metroViewModel<LibraryViewModel>()
         val settingsViewModel = metroViewModel<LibrarySettingsViewModel>()
         val state by viewModel.state.collectAsStateWithLifecycle()
+        val continuar by viewModel.continuar.collectAsStateWithLifecycle()
 
         val snackbarHostState = remember { SnackbarHostState() }
 
@@ -214,6 +216,25 @@ data object LibraryTab : Tab {
                         getDisplayMode = { viewModel.getDisplayMode() },
                         getColumnsForOrientation = { viewModel.getColumnsForOrientation(it) },
                         getItemsForCategory = { state.getItemsForCategory(it) },
+                        cabecalho = continuar
+                            ?.takeIf { state.selection.isEmpty() && state.searchQuery.isNullOrEmpty() }
+                            ?.let { c ->
+                                {
+                                    ContinuarCard(
+                                        titulo = c.titulo,
+                                        capa = c.capa,
+                                        capitulo = c.proximo?.name,
+                                        onAbrirObra = { navigator.push(MangaScreen(c.mangaId)) },
+                                        onContinuar = {
+                                            c.proximo?.let { cap ->
+                                                context.startActivity(
+                                                    ReaderActivity.newIntent(context, cap.mangaId, cap.id),
+                                                )
+                                            }
+                                        },
+                                    )
+                                }
+                            },
                     )
                 }
             }

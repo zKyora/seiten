@@ -2,12 +2,13 @@ package eu.kanade.presentation.manga.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
@@ -25,7 +26,7 @@ enum class MangaCover(val ratio: Float) {
         data: Any?,
         modifier: Modifier = Modifier,
         contentDescription: String = "",
-        shape: Shape = MaterialTheme.shapes.extraSmall,
+        shape: Shape = CoverShape,
         onClick: (() -> Unit)? = null,
     ) {
         AsyncImage(
@@ -52,3 +53,6 @@ enum class MangaCover(val ratio: Float) {
 }
 
 private val CoverPlaceholderColor = Color(0x1F888888)
+
+// Torii: capas com cantos mais arredondados, como no app antigo.
+val CoverShape = RoundedCornerShape(10.dp)

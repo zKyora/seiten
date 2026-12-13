@@ -32,7 +32,7 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 /**
- * Seiten: guarda os backups numa pasta "Seiten" do Google Drive, como o Aurum faz com os audiolivros.
+ * Seiten: guarda os backups numa pasta "Torii" do Google Drive, como o Aurum faz com os audiolivros.
  *
  * O login usa a API de autorização do Google Play Services, que reconhece o app pelo pacote e pelo SHA-1 da
  * assinatura cadastrados num cliente OAuth do tipo Android no Google Cloud. O acesso pedido é o drive.file:
@@ -113,7 +113,7 @@ class SeitenDrive(private val context: Context) {
 
     // ------------------------------------------------------------------------------------------ Drive
 
-    /** Envia um backup para a pasta Seiten e apaga os mais antigos, deixando os [MANTER] mais novos. */
+    /** Envia um backup para a pasta Torii e apaga os mais antigos, deixando os [MANTER] mais novos. */
     suspend fun enviar(dados: ByteArray, nome: String) = withContext(Dispatchers.IO) {
         try {
             val pasta = pasta()
@@ -163,13 +163,21 @@ class SeitenDrive(private val context: Context) {
         destino
     }
 
-    /** Acha (ou cria) a pasta Seiten. Com o drive.file, o app só vê a pasta que ele mesmo criou. */
+    /** Acha (ou cria) a pasta Torii. Com o drive.file, o app só vê a pasta que ele mesmo criou. */
     private suspend fun pasta(): String = withContext(Dispatchers.IO) {
-        prefs.getString(CHAVE_PASTA, null)?.let { return@withContext it }
-        val q = enc("name = '$NOME_PASTA' and mimeType = '$TIPO_PASTA' and trashed = false")
-        val existente = chamar(Request.Builder().url("$API/files?q=$q&fields=files(id,name)")).use {
-            json.decodeFromString(Lista.serializer(), it.body.string()).files.firstOrNull()
+        prefs.getString(CHAVE_PASTA, null)?.let { id ->
+            renomearSeAntiga(id)
+            return@withContext id
         }
+        // O app se chamava Seiten: a pasta pode ainda ter o nome antigo.
+        val q = enc(
+            "(name = '$NOME_PASTA' or name = '$NOME_PASTA_ANTIGO') and mimeType = '$TIPO_PASTA' and trashed = false",
+        )
+        val existente = chamar(Request.Builder().url("$API/files?q=$q&fields=files(id,name)")).use {
+            val pastas = json.decodeFromString(Lista.serializer(), it.body.string()).files
+            pastas.firstOrNull { p -> p.name == NOME_PASTA } ?: pastas.firstOrNull()
+        }
+        existente?.let { renomearSeAntiga(it.id, it.name) }
         val id = existente?.id ?: chamar(
             Request.Builder()
                 .url("$API/files?fields=id")
@@ -180,6 +188,21 @@ class SeitenDrive(private val context: Context) {
         ).use { json.decodeFromString(Arquivo.serializer(), it.body.string()).id }
         prefs.edit { putString(CHAVE_PASTA, id) }
         id
+    }
+
+    /** Troca o nome da pasta de "Seiten" para "Torii" uma vez só. */
+    private suspend fun renomearSeAntiga(id: String, nome: String? = null) {
+        if (prefs.getBoolean(CHAVE_RENOMEADA, false)) return
+        if (nome == null || nome != NOME_PASTA) {
+            runCatching {
+                chamar(
+                    Request.Builder()
+                        .url("$API/files/$id?fields=id")
+                        .patch("""{"name":"$NOME_PASTA"}""".toRequestBody("application/json; charset=UTF-8".toMediaType())),
+                ).close()
+            }.onFailure { return }
+        }
+        prefs.edit { putBoolean(CHAVE_RENOMEADA, true) }
     }
 
     /** Faz a chamada com o token. Se o token venceu, pede outro uma vez. Se a pasta sumiu, procura de novo. */
@@ -206,15 +229,16 @@ class SeitenDrive(private val context: Context) {
         throw Erro("O Drive recusou o acesso.")
     }
 
-    /** Nome do arquivo no Drive: Seiten_2026-12-13_04-00.tachibk. */
-    fun nomeNoDrive(nomeOriginal: String): String = "Seiten_" + nomeOriginal.substringAfter('_')
+    /** Nome do arquivo no Drive: Torii_2026-12-13_04-00.tachibk. */
+    fun nomeNoDrive(nomeOriginal: String): String = "Torii_" + nomeOriginal.substringAfter('_')
 
     private fun enc(texto: String) = URLEncoder.encode(texto, "UTF-8")
 
     companion object {
         private const val ESCOPO = "https://www.googleapis.com/auth/drive.file"
         private const val API = "https://www.googleapis.com/drive/v3"
-        private const val NOME_PASTA = "Seiten"
+        private const val NOME_PASTA = "Torii"
+        private const val NOME_PASTA_ANTIGO = "Seiten"
         private const val TIPO_PASTA = "application/vnd.google-apps.folder"
         const val MANTER = 10
 
@@ -222,6 +246,7 @@ class SeitenDrive(private val context: Context) {
         private const val CHAVE_PASTA = "pasta"
         private const val CHAVE_ULTIMO_ENVIO = "ultimo_envio"
         private const val CHAVE_ULTIMO_ERRO = "ultimo_erro"
+        private const val CHAVE_RENOMEADA = "pasta_renomeada_torii"
     }
 }
 

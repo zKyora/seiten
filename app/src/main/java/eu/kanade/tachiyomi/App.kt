@@ -25,7 +25,11 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.createGraphFactory
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.ui.UiPreferences
+import eu.kanade.domain.ui.model.AppTheme
+import eu.kanade.domain.ui.model.ThemeMode
 import eu.kanade.domain.ui.model.setAppCompatDelegateThemeMode
+import tachiyomi.domain.library.model.LibraryDisplayMode
+import tachiyomi.domain.library.service.LibraryPreferences
 import eu.kanade.tachiyomi.core.security.PrivacyPreferences
 import eu.kanade.tachiyomi.crash.CrashActivity
 import eu.kanade.tachiyomi.crash.GlobalExceptionHandler
@@ -95,6 +99,8 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
     @Inject private lateinit var networkPreferences: NetworkPreferences
 
     @Inject private lateinit var uiPreferences: UiPreferences
+
+    @Inject private lateinit var libraryPreferences: LibraryPreferences
 
     // Lazy: only the image loader uses these, and process starts without UI (workers, receivers) never build it
     @Inject private lateinit var coverCache: Lazy<CoverCache>
@@ -194,6 +200,7 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
             .onEach { ImageUtil.hardwareBitmapThreshold = it }
             .launchIn(scope)
 
+        aplicarVisualDoTorii()
         setAppCompatDelegateThemeMode(uiPreferences.themeMode.get())
 
         // Updates widget update
@@ -210,6 +217,21 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
         }
 
         initializeMigrator()
+    }
+
+    /**
+     * Torii: na primeira abertura desta versão, troca uma vez só para o visual do Torii (tema escuro âmbar,
+     * biblioteca em grade com 3 colunas). Depois disso, o que for mudado nos ajustes é respeitado.
+     */
+    private fun aplicarVisualDoTorii() {
+        val prefs = getSharedPreferences("torii", MODE_PRIVATE)
+        if (prefs.getBoolean("visual_aplicado", false)) return
+        uiPreferences.appTheme.set(AppTheme.TORII)
+        uiPreferences.themeMode.set(ThemeMode.DARK)
+        uiPreferences.themeDarkAmoled.set(false)
+        libraryPreferences.displayMode.set(LibraryDisplayMode.ComfortableGrid)
+        libraryPreferences.portraitColumns.set(3)
+        prefs.edit().putBoolean("visual_aplicado", true).apply()
     }
 
     private fun initializeMigrator() {

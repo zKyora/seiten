@@ -259,7 +259,7 @@ object SettingsDataScreen : SearchableSettings {
                 // Seiten: backup também no Google Drive
                 Preference.PreferenceItem.TextPreference(
                     title = "Backup no Google Drive",
-                    subtitle = if (SeitenDrive(context).ativo) "Ligado: cada backup vai para a pasta Seiten" else "Desligado",
+                    subtitle = if (SeitenDrive(context).ativo) "Ligado: cada backup vai para a pasta Torii" else "Desligado",
                     onClick = { navigator.push(SeitenDriveScreen()) },
                 ),
                 // Seiten: importar do app antigo (servidor Suwayomi no PC)

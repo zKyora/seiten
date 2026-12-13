@@ -87,7 +87,7 @@ class SeitenDriveScreen : Screen() {
                     erro = "Login cancelado."
                     return@launch
                 }
-                ocupado = "Preparando a pasta Seiten no Drive…"
+                ocupado = "Preparando a pasta Torii no Drive…"
                 try {
                     drive.concluirLogin(r.data)
                     versao++
@@ -125,7 +125,7 @@ class SeitenDriveScreen : Screen() {
 
         fun verBackups() = scope.launch {
             erro = null
-            ocupado = "Lendo a pasta Seiten…"
+            ocupado = "Lendo a pasta Torii…"
             try {
                 backups = drive.listar()
             } catch (e: SeitenDrive.PrecisaEntrar) {
@@ -167,7 +167,7 @@ class SeitenDriveScreen : Screen() {
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
-                    "Cada backup do app (automático ou manual) também vai para a pasta Seiten do seu Drive. " +
+                    "Cada backup do app (automático ou manual) também vai para a pasta Torii do seu Drive. " +
                         "Ficam os ${SeitenDrive.MANTER} mais recentes. O app só enxerga essa pasta, nada mais do Drive.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -224,7 +224,7 @@ class SeitenDriveScreen : Screen() {
                 backups?.let { lista ->
                     HorizontalDivider()
                     if (lista.isEmpty()) {
-                        Text("Nenhum backup na pasta Seiten ainda.")
+                        Text("Nenhum backup na pasta Torii ainda.")
                     } else {
                         Text("Toque num backup para restaurar:", style = MaterialTheme.typography.titleSmall)
                         lista.forEach { arquivo ->

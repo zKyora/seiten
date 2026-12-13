@@ -36,10 +36,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -61,6 +63,7 @@ import tachiyomi.domain.chapter.interactor.GetBookmarkedChaptersByMangaId
 import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.history.interactor.GetNextChapters
+import tachiyomi.domain.history.repository.HistoryRepository
 import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.library.model.LibrarySort
@@ -68,6 +71,7 @@ import tachiyomi.domain.library.model.sort
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.interactor.GetLibraryManga
 import tachiyomi.domain.manga.model.Manga
+import tachiyomi.domain.manga.model.MangaCover
 import tachiyomi.domain.manga.model.MangaUpdate
 import tachiyomi.domain.manga.model.applyFilter
 import tachiyomi.domain.source.service.SourceManager
@@ -98,7 +102,33 @@ class LibraryViewModel(
     private val downloadManager: DownloadManager,
     private val downloadCache: DownloadCache,
     private val trackerManager: TrackerManager,
+    private val historyRepository: HistoryRepository,
 ) : ViewModel() {
+
+    /** Torii: a última obra lida e o próximo capítulo, para o card "Continuar" no topo da biblioteca. */
+    data class Continuar(
+        val mangaId: Long,
+        val titulo: String,
+        val capa: MangaCover,
+        val proximo: Chapter?,
+    )
+
+    val continuar: StateFlow<Continuar?> = historyRepository.getHistory("")
+        .map { it.firstOrNull() }
+        .distinctUntilChanged { a, b -> a?.chapterId == b?.chapterId && a?.readAt == b?.readAt }
+        .mapLatest { ultimo ->
+            ultimo?.let {
+                Continuar(
+                    mangaId = it.mangaId,
+                    titulo = it.title,
+                    capa = it.coverData,
+                    proximo = getNextChapters.await(it.mangaId, it.chapterId, onlyUnread = true).firstOrNull(),
+                )
+            }
+        }
+        .catch { emit(null) }
+        .flowOn(Dispatchers.IO)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val subscriberGate = SubscriberGate()
 
