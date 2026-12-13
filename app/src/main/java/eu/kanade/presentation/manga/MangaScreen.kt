@@ -405,6 +405,8 @@ private fun MangaScreenSmallImpl(
                             mangaId = state.manga.id,
                             favorita = state.manga.favorite,
                             onRemover = onAddToLibraryClicked,
+                            textoContinuar = textoContinuarTorii(state),
+                            onContinuar = onContinueReading,
                         )
                     }
 
@@ -628,6 +630,8 @@ fun MangaScreenLargeImpl(
                             mangaId = state.manga.id,
                             favorita = state.manga.favorite,
                             onRemover = onAddToLibraryClicked,
+                            textoContinuar = textoContinuarTorii(state),
+                            onContinuar = onContinueReading,
                         )
                         ExpandableMangaDescription(
                             defaultExpandState = true,
@@ -820,4 +824,15 @@ private fun onChapterItemClick(
         isAnyChapterSelected -> onToggleSelection(true)
         else -> onChapterClicked(chapterItem.chapter)
     }
+}
+
+/** Torii: texto do botão grande da obra — "Continuar · Cap. 104" ou "Começar · Cap. 1". */
+private fun textoContinuarTorii(state: MangaViewModel.State.Success): String? {
+    if (!state.hasUnreadChapters) return null
+    val proximo = state.processedChapters.map { it.chapter }.filter { !it.read }.minByOrNull { it.chapterNumber }
+    val numero = proximo?.chapterNumber?.takeIf { it >= 0 }?.let {
+        if (it % 1.0 == 0.0) it.toLong().toString() else it.toString()
+    }
+    val verbo = if (state.hasReadChapters) "Continuar" else "Começar"
+    return if (numero != null) "$verbo · Cap. $numero" else verbo
 }

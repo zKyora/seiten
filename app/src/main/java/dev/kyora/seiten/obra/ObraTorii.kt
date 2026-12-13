@@ -1,6 +1,13 @@
 package dev.kyora.seiten.obra
 
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,7 +16,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
@@ -48,12 +54,15 @@ import kotlin.math.roundToInt
  * Torii: status de leitura, nota e tags da obra, logo abaixo dos botões da tela da obra.
  * A anotação continua sendo a "nota" do próprio Mihon, na descrição.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ObraTorii(
     mangaId: Long,
     favorita: Boolean,
     onRemover: () -> Unit,
     modifier: Modifier = Modifier,
+    textoContinuar: String? = null,
+    onContinuar: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val repo = remember { context.appGraph.seitenRepository }
@@ -81,57 +90,105 @@ fun ObraTorii(
         }
     }
 
-    Column(modifier = modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            val status = if (favorita) statusAtual else null
-            Box {
-                FilterChip(
-                    selected = status != null,
-                    onClick = { menuStatus = true },
-                    label = { Text(status?.nome ?: "Adicionar à biblioteca") },
+    Column(
+        modifier = modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        // Botão grande "Continuar · Cap. X", como no Seiten antigo
+        if (textoContinuar != null) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(MaterialTheme.colorScheme.primary)
+                    .clickable(onClick = onContinuar),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    textoContinuar,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 15.sp,
+                    color = MaterialTheme.colorScheme.onPrimary,
                 )
-                DropdownMenu(expanded = menuStatus, onDismissRequest = { menuStatus = false }) {
-                    StatusLeitura.entries.forEach { s ->
-                        DropdownMenuItem(
-                            text = { Text(s.nome) },
-                            onClick = {
-                                menuStatus = false
-                                definirStatus(s)
-                            },
-                        )
+            }
+        }
+
+        // Cartão com Status, Sua nota e Tags
+        val status = if (favorita) statusAtual else null
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(18.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(modifier = Modifier.weight(1f)) {
+                    Campo(
+                        rotulo = "Status",
+                        valor = (status?.nome ?: "Adicionar") + " ▾",
+                        destaque = status == null,
+                        onClick = { menuStatus = true },
+                    )
+                    DropdownMenu(expanded = menuStatus, onDismissRequest = { menuStatus = false }) {
+                        StatusLeitura.entries.forEach { s ->
+                            DropdownMenuItem(
+                                text = { Text(s.nome) },
+                                onClick = {
+                                    menuStatus = false
+                                    definirStatus(s)
+                                },
+                            )
+                        }
+                        if (favorita) {
+                            DropdownMenuItem(
+                                text = { Text("Remover da biblioteca") },
+                                onClick = {
+                                    menuStatus = false
+                                    onRemover()
+                                },
+                            )
+                        }
                     }
-                    if (favorita) {
-                        DropdownMenuItem(
-                            text = { Text("Remover da biblioteca") },
-                            onClick = {
-                                menuStatus = false
-                                onRemover()
-                            },
-                        )
+                }
+                Campo(
+                    rotulo = "Sua nota",
+                    valor = meta.nota?.let { "$it / 10" } ?: "Dar nota ▾",
+                    modifier = Modifier.weight(1f),
+                    onClick = { editarNota = true },
+                )
+                Campo(
+                    rotulo = "Tags",
+                    valor = if (meta.tags.isEmpty()) "Adicionar ▾" else "${meta.tags.size} ▾",
+                    modifier = Modifier.weight(1f),
+                    onClick = { editarTags = true },
+                )
+            }
+            if (!favorita) {
+                Text(
+                    "Esta obra não está na sua biblioteca. Escolha um status para adicionar.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (meta.tags.isNotEmpty()) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    meta.tags.forEach { tag ->
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(15.dp))
+                                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                                .clickable { editarTags = true }
+                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                        ) {
+                            Text(tag, style = MaterialTheme.typography.labelMedium)
+                        }
                     }
                 }
             }
-            FilterChip(
-                selected = meta.nota != null,
-                onClick = { editarNota = true },
-                label = { Text(meta.nota?.let { "★ $it" } ?: "Nota") },
-            )
-            FilterChip(
-                selected = meta.tags.isNotEmpty(),
-                onClick = { editarTags = true },
-                label = { Text(if (meta.tags.isEmpty()) "Tags" else "Tags (${meta.tags.size})") },
-            )
-        }
-        if (meta.tags.isNotEmpty()) {
-            Text(
-                meta.tags.joinToString("   ") { "#$it" },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(top = 4.dp, start = 4.dp),
-            )
         }
     }
 
@@ -155,6 +212,32 @@ fun ObraTorii(
                 editarTags = false
                 salvar(meta.copy(tags = tags))
             },
+        )
+    }
+}
+
+@Composable
+private fun Campo(
+    rotulo: String,
+    valor: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    destaque: Boolean = false,
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(10.dp))
+            .clickable(onClick = onClick)
+            .padding(4.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(rotulo, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            valor,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Bold,
+            color = if (destaque) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
         )
     }
 }
