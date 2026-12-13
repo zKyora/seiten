@@ -109,6 +109,9 @@ class ReaderActivity : BaseActivity() {
     private val graph: AppGraph by lazy { metroGraph() }
 
     companion object {
+        /** Torii: cor do filtro noturno (âmbar suave, ~16% de opacidade). */
+        const val COR_NOTURNO = 0x29FF8C28
+
         fun newIntent(context: Context, mangaId: Long?, chapterId: Long?): Intent {
             return Intent(context, ReaderActivity::class.java).apply {
                 putExtra("manga", mangaId)
@@ -461,6 +464,10 @@ class ReaderActivity : BaseActivity() {
         )
         val verticalNavigatorOnLeft by readerPreferences.verticalNavigatorOnLeft.collectAsState()
         val verticalNavigatorHeight by readerPreferences.verticalNavigatorHeight.collectAsState()
+        // Torii: botão "Noturno" — filtro âmbar e tela um pouco mais escura, como no Seiten antigo
+        val filtroLigado by readerPreferences.colorFilter.collectAsState()
+        val corDoFiltro by readerPreferences.colorFilterValue.collectAsState()
+        val noturno = filtroLigado && corDoFiltro == COR_NOTURNO
 
         ReaderAppBars(
             visible = state.menuVisible,
@@ -518,6 +525,19 @@ class ReaderActivity : BaseActivity() {
                 menuToggleToast = toast(if (enabled) MR.strings.on else MR.strings.off)
             },
             onClickSettings = viewModel::openSettingsDialog,
+            noturno = noturno,
+            onClickNoturno = {
+                if (noturno) {
+                    readerPreferences.colorFilter.set(false)
+                    readerPreferences.customBrightness.set(false)
+                } else {
+                    readerPreferences.colorFilterValue.set(COR_NOTURNO)
+                    readerPreferences.colorFilterMode.set(0)
+                    readerPreferences.colorFilter.set(true)
+                    readerPreferences.customBrightnessValue.set(-30)
+                    readerPreferences.customBrightness.set(true)
+                }
+            },
         )
     }
 
