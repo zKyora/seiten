@@ -27,6 +27,22 @@ internal fun UnreadBadge(count: Long) {
     }
 }
 
+/** Torii: "1 novo" / "12 novos" em âmbar, só quando a obra já foi começada. */
+@Composable
+internal fun NovosBadge(lidos: Long, naoLidos: Long) {
+    if (lidos > 0 && naoLidos > 0) {
+        Badge(
+            text = when {
+                naoLidos == 1L -> "1 novo"
+                naoLidos > 99 -> "99+ novos"
+                else -> "$naoLidos novos"
+            },
+            color = MaterialTheme.colorScheme.primary,
+            textColor = MaterialTheme.colorScheme.onPrimary,
+        )
+    }
+}
+
 @Composable
 internal fun LanguageBadge(
     isLocal: Boolean,

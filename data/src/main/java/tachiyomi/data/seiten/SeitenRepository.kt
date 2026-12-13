@@ -9,6 +9,7 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import tachiyomi.data.Database
+import tachiyomi.data.subscribeToList
 import tachiyomi.data.subscribeToOneOrNull
 
 /**
@@ -115,6 +116,14 @@ class SeitenRepository(
             .obra(mangaId) { _, status, nota, tags, concluidaEm -> Meta(status, nota?.toInt(), lerLista(tags), concluidaEm) }
             .subscribeToOneOrNull()
             .map { it ?: Meta() }
+    }
+
+    /** Status definido à mão em cada obra (id da obra → lendo, pausado, concluido, quero). */
+    fun observarStatus(): Flow<Map<Long, String>> {
+        return database.seitenQueries
+            .statusTodas { mangaId, status -> mangaId to status }
+            .subscribeToList()
+            .map { lista -> lista.mapNotNull { (id, status) -> status?.let { id to it } }.toMap() }
     }
 
     suspend fun salvarMeta(mangaId: Long, meta: Meta) {

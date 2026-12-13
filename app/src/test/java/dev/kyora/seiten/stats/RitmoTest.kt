@@ -56,4 +56,12 @@ class RitmoTest {
         formatarTempo(59) shouldBe "0 min"
         formatarTempo(600) shouldBe "10 min"
     }
+
+    @Test
+    fun `status automatico quando nada foi marcado`() {
+        statusDaObra(null, lidos = 0, naoLidos = 10, statusDaFonte = 1) shouldBe StatusLeitura.QUERO
+        statusDaObra(null, lidos = 10, naoLidos = 0, statusDaFonte = 2) shouldBe StatusLeitura.CONCLUIDO
+        statusDaObra(null, lidos = 10, naoLidos = 0, statusDaFonte = 1) shouldBe StatusLeitura.LENDO
+        statusDaObra("pausado", lidos = 0, naoLidos = 10, statusDaFonte = 1) shouldBe StatusLeitura.PAUSADO
+    }
 }

@@ -46,6 +46,7 @@ fun LibraryContent(
     getColumnsForOrientation: (Boolean) -> PreferenceMutableState<Int>,
     getItemsForCategory: (Category) -> List<LibraryItem>,
     cabecalho: (@Composable () -> Unit)? = null,
+    subcabecalho: (@Composable () -> Unit)? = null,
 ) {
     Column(
         modifier = Modifier.padding(
@@ -79,6 +80,9 @@ fun LibraryContent(
                 },
             )
         }
+
+        // Torii: pílulas de status abaixo das abas
+        subcabecalho?.invoke()
 
         PullRefresh(
             refreshing = isRefreshing,

@@ -5,6 +5,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.R
 
 /** Torii: a fonte Manrope (a mesma do app antigo) em todos os textos. */
@@ -26,7 +27,7 @@ val ToriiTypography: Typography = Typography().let { t ->
         headlineLarge = t.headlineLarge.manrope(),
         headlineMedium = t.headlineMedium.manrope(),
         headlineSmall = t.headlineSmall.manrope(),
-        titleLarge = t.titleLarge.manrope().copy(fontWeight = FontWeight.Bold),
+        titleLarge = t.titleLarge.manrope().copy(fontWeight = FontWeight.ExtraBold, fontSize = 24.sp),
         titleMedium = t.titleMedium.manrope().copy(fontWeight = FontWeight.SemiBold),
         titleSmall = t.titleSmall.manrope().copy(fontWeight = FontWeight.SemiBold),
         bodyLarge = t.bodyLarge.manrope(),

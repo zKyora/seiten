@@ -91,3 +91,19 @@ enum class StatusLeitura(val chave: String, val nome: String) {
         fun de(chave: String?): StatusLeitura? = entries.firstOrNull { it.chave == chave }
     }
 }
+
+/**
+ * Status da obra na biblioteca: o que foi marcado à mão ou, se nada foi marcado, o automático do app antigo
+ * (nada lido → quero ler; tudo lido e obra encerrada → concluído; senão → lendo).
+ */
+fun statusDaObra(definido: String?, lidos: Long, naoLidos: Long, statusDaFonte: Long): StatusLeitura {
+    StatusLeitura.de(definido)?.let { return it }
+    return when {
+        lidos == 0L -> StatusLeitura.QUERO
+        naoLidos == 0L && statusDaFonte in FONTE_ENCERRADA -> StatusLeitura.CONCLUIDO
+        else -> StatusLeitura.LENDO
+    }
+}
+
+// SManga: COMPLETED = 2, PUBLISHING_FINISHED = 4, CANCELLED = 5
+private val FONTE_ENCERRADA = setOf(2L, 4L, 5L)

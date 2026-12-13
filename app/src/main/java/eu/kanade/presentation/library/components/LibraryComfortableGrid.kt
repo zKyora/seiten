@@ -44,8 +44,15 @@ internal fun LibraryComfortableGrid(
                     lastModified = manga.coverLastModified,
                 ),
                 coverBadgeStart = {
+                    // Torii: selo "N novos" só em obras já começadas, como no app antigo
+                    NovosBadge(lidos = libraryItem.libraryManga.readCount, naoLidos = libraryItem.badges.unreadCount)
                     DownloadsBadge(count = libraryItem.badges.downloadCount)
-                    UnreadBadge(count = libraryItem.badges.unreadCount)
+                },
+                subtitulo = libraryItem.libraryManga.let { lm ->
+                    if (lm.readCount > 0) "Cap. ${lm.readCount} de ${lm.totalChapters}" else "${lm.totalChapters} caps."
+                },
+                progresso = libraryItem.libraryManga.let { lm ->
+                    if (lm.totalChapters > 0) lm.readCount.toFloat() / lm.totalChapters else 0f
                 },
                 coverBadgeEnd = {
                     LanguageBadge(

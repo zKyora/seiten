@@ -110,3 +110,8 @@ eventosDesde:
 SELECT dia, generos
 FROM seiten_evento
 WHERE dia >= :desde;
+
+statusTodas:
+SELECT manga_id, status
+FROM seiten_obra
+WHERE status IS NOT NULL;
