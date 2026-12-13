@@ -312,7 +312,7 @@ class MainActivity : BaseActivity() {
                 if (!isBenchmarkBuildType) {
                     if (isLaunch) CheckForUpdates()
                     ShowOnboarding()
-                    ShowDonationCampaign()
+                    // Seiten: sem o pedido de doação do Mihon (o app é de uso pessoal).
                 }
             }
         }

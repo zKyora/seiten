@@ -35,10 +35,14 @@ android {
     namespace = "eu.kanade.tachiyomi"
 
     defaultConfig {
-        applicationId = "app.mihon"
+        // Seiten: app próprio baseado no Mihon 0.21.3 (Apache 2.0). Instala ao lado do Mihon.
+        applicationId = "dev.kyora.seiten"
 
-        versionCode = 39
-        versionName = "0.21.3"
+        // O GitHub passa o número da compilação, para cada APK novo instalar por cima do anterior.
+        // Começa em 1000 para ficar acima das migrações internas do Mihon (que vão até a versão 39).
+        val numeroDaVersao = System.getenv("SEITEN_VERSION_CODE")?.toIntOrNull() ?: 1
+        versionCode = 1000 + numeroDaVersao
+        versionName = "1.0.$numeroDaVersao"
 
         buildConfigField("boolean", "TELEMETRY_INCLUDED", "${Config.includeTelemetry}")
         buildConfigField("boolean", "UPDATER_ENABLED", "${Config.enableUpdater}")
