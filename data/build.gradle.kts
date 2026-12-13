@@ -49,6 +49,6 @@ dependencies {
     // Torii: testes das tabelas próprias com um banco SQLite em memória
     testImplementation(libs.bundles.test)
     testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation("app.cash.sqldelight:sqlite-driver:${libs.versions.sqldelight.get()}")
+    testImplementation("app.cash.sqldelight:sqlite-driver:2.4.1")
     testRuntimeOnly(libs.junit.platform.launcher)
 }
