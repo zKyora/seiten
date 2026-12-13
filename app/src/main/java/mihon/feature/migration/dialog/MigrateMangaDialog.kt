@@ -1,5 +1,7 @@
 package mihon.feature.migration.dialog
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -80,6 +82,22 @@ internal fun Screen.MigrateMangaDialog(
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
             ) {
+                // Torii: comparação entre a fonte atual e a escolhida, como no Seiten antigo
+                val atual = state.current
+                val nova = state.target
+                if (atual != null && nova != null) {
+                    dev.kyora.seiten.migracao.ComparacaoMigracao(
+                        atual = atual,
+                        nova = nova,
+                        modifier = Modifier.padding(bottom = 12.dp),
+                    )
+                    Text(
+                        "Ao migrar, os capítulos lidos, o status (seção), a nota, as tags e a anotação vão junto.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 8.dp),
+                    )
+                }
                 state.applicableFlags.fastForEach { flag ->
                     LabeledCheckbox(
                         label = stringResource(flag.getLabel()),

@@ -1,5 +1,6 @@
 package mihon.domain.migration.usecases
 
+import kotlinx.coroutines.flow.first
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.manga.interactor.UpdateManga
 import eu.kanade.domain.manga.model.hasCustomCover
@@ -42,6 +43,7 @@ class MigrateMangaUseCase(
     private val upsertTrack: UpsertTrack,
     private val coverCache: CoverCache,
     private val updateMangaFromRemote: UpdateMangaFromRemote,
+    private val seitenRepository: tachiyomi.data.seiten.SeitenRepository,
 ) {
     private val enhancedServices by lazy { trackerManager.trackers.filterIsInstance<EnhancedTracker>() }
 
@@ -52,6 +54,12 @@ class MigrateMangaUseCase(
 
         try {
             updateMangaFromRemote(target, fetchChapters = true).getOrThrow()
+
+            // Torii: status, nota e tags vão junto para a obra nova
+            runCatching {
+                val meta = seitenRepository.observarMeta(current.id).first()
+                if (!meta.vazia) seitenRepository.salvarMeta(target.id, meta)
+            }
 
             // Update chapters read, bookmark and dateFetch
             if (MigrationFlag.CHAPTER in flags) {

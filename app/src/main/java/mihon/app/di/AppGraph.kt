@@ -128,6 +128,7 @@ interface AppGraph : ViewModelGraph {
 
     // Torii
     val seitenRepository: SeitenRepository
+    val getChaptersByMangaId: tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
     val statusCategorias: dev.kyora.seiten.status.StatusCategorias
 
     @DependencyGraph.Factory
