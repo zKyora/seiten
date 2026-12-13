@@ -1,5 +1,7 @@
 package eu.kanade.presentation.more.settings.widget
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -19,11 +21,14 @@ fun PreferenceGroupHeader(title: String, highlighted: Boolean = false) {
             .highlightBackground(highlighted)
             .padding(bottom = 8.dp, top = 14.dp),
     ) {
+        // Torii: título do grupo em caixa alta, pequeno e discreto, como no Seiten antigo
         Text(
-            text = title,
-            color = MaterialTheme.colorScheme.secondary,
-            modifier = Modifier.padding(horizontal = PrefsHorizontalPadding),
-            style = MaterialTheme.typography.bodyMedium,
+            text = title.uppercase(),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = PrefsHorizontalPadding + 12.dp),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 1.sp,
         )
     }
 }

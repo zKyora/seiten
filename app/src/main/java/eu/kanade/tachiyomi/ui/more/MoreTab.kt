@@ -76,6 +76,10 @@ data object MoreTab : Tab {
             onClickSettings = { navigator.push(SettingsScreen()) },
             onClickSupport = { navigator.push(SupportUsScreen()) },
             onClickAbout = { navigator.push(SettingsScreen(SettingsScreen.Destination.About)) },
+            onClickTracking = { navigator.push(SettingsScreen(SettingsScreen.Destination.Tracking)) },
+            onClickReader = { navigator.push(SettingsScreen(SettingsScreen.Destination.Reader)) },
+            onClickSecurity = { navigator.push(SettingsScreen(SettingsScreen.Destination.Security)) },
+            onClickDrive = { navigator.push(dev.kyora.seiten.drive.SeitenDriveScreen()) },
         )
     }
 }

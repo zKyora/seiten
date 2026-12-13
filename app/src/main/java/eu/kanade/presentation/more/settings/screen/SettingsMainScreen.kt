@@ -128,6 +128,16 @@ object SettingsMainScreen : Screen() {
                         val selected = indexSelected == index
                         var modifier: Modifier = Modifier
                         var contentColor = LocalContentColor.current
+                        if (!twoPane) {
+                            // Torii: lista num cartão só, com cantos no primeiro e no último item
+                            val raio = 20.dp
+                            val topo = if (index == 0) raio else 0.dp
+                            val base = if (index == items.lastIndex) raio else 0.dp
+                            modifier = Modifier
+                                .padding(horizontal = 16.dp)
+                                .clip(RoundedCornerShape(topStart = topo, topEnd = topo, bottomStart = base, bottomEnd = base))
+                                .background(MaterialTheme.colorScheme.surfaceContainer)
+                        }
                         if (twoPane) {
                             modifier = Modifier
                                 .padding(horizontal = 8.dp)

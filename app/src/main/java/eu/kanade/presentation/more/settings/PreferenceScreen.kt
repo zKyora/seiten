@@ -1,5 +1,12 @@
 package eu.kanade.presentation.more.settings
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -60,11 +67,20 @@ fun PreferenceScreen(
                             )
                         }
                     }
-                    items(preference.preferenceItems) { item ->
-                        PreferenceItem(
-                            item = item,
-                            highlightKey = highlightKey,
-                        )
+                    // Torii: os itens de cada grupo ficam num cartão arredondado, como no Seiten antigo
+                    val visiveis = preference.preferenceItems.filter { it.visible }
+                    itemsIndexed(visiveis) { indice, item ->
+                        Box(
+                            modifier = Modifier
+                                .padding(horizontal = 16.dp)
+                                .clip(formaDoCartao(indice, visiveis.size))
+                                .background(MaterialTheme.colorScheme.surfaceContainer),
+                        ) {
+                            PreferenceItem(
+                                item = item,
+                                highlightKey = highlightKey,
+                            )
+                        }
                     }
                     item {
                         if (i < items.lastIndex) {
@@ -75,14 +91,31 @@ fun PreferenceScreen(
 
                 // Create Preference Item
                 is Preference.PreferenceItem<*, *> -> item {
-                    PreferenceItem(
-                        item = preference,
-                        highlightKey = highlightKey,
-                    )
+                    if (preference.visible) {
+                        Box(
+                            modifier = Modifier
+                                .padding(horizontal = 16.dp, vertical = 4.dp)
+                                .clip(RoundedCornerShape(20.dp))
+                                .background(MaterialTheme.colorScheme.surfaceContainer),
+                        ) {
+                            PreferenceItem(
+                                item = preference,
+                                highlightKey = highlightKey,
+                            )
+                        }
+                    }
                 }
             }
         }
     }
+}
+
+/** Torii: cantos arredondados só no primeiro e no último item do cartão. */
+private fun formaDoCartao(indice: Int, total: Int): RoundedCornerShape {
+    val raio = 20.dp
+    val topo = if (indice == 0) raio else 0.dp
+    val base = if (indice == total - 1) raio else 0.dp
+    return RoundedCornerShape(topStart = topo, topEnd = topo, bottomStart = base, bottomEnd = base)
 }
 
 private fun List<Preference>.findHighlightedIndex(highlightKey: String): Int {
