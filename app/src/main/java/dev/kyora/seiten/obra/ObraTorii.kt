@@ -37,7 +37,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import dev.kyora.seiten.stats.StatusLeitura
 import dev.kyora.seiten.stats.diaDeHoje
+import eu.kanade.tachiyomi.util.system.toast
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import mihon.app.di.appGraph
 import tachiyomi.data.seiten.SeitenRepository.Meta
 import kotlin.math.roundToInt
@@ -58,7 +61,10 @@ fun ObraTorii(mangaId: Long, modifier: Modifier = Modifier) {
     var editarTags by remember { mutableStateOf(false) }
 
     fun salvar(nova: Meta) {
-        scope.launch { runCatching { repo.salvarMeta(mangaId, nova) } }
+        scope.launch {
+            runCatching { withContext(Dispatchers.IO) { repo.salvarMeta(mangaId, nova) } }
+                .onFailure { context.toast("Não consegui salvar: ${it.message ?: it.javaClass.simpleName}") }
+        }
     }
 
     fun definirStatus(status: StatusLeitura?) {

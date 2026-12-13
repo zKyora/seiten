@@ -45,4 +45,10 @@ dependencies {
 
     implementation(libs.androidx.sqlite.bundled)
     implementation(libs.bundles.sqldelight)
+
+    // Torii: testes das tabelas próprias com um banco SQLite em memória
+    testImplementation(libs.bundles.test)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation("app.cash.sqldelight:sqlite-driver:${libs.versions.sqldelight.get()}")
+    testRuntimeOnly(libs.junit.platform.launcher)
 }
