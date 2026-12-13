@@ -1,0 +1,228 @@
+package dev.kyora.seiten.obra
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import dev.kyora.seiten.stats.StatusLeitura
+import dev.kyora.seiten.stats.diaDeHoje
+import kotlinx.coroutines.launch
+import mihon.app.di.appGraph
+import tachiyomi.data.seiten.SeitenRepository.Meta
+import kotlin.math.roundToInt
+
+/**
+ * Torii: status de leitura, nota e tags da obra, logo abaixo dos botões da tela da obra.
+ * A anotação continua sendo a "nota" do próprio Mihon, na descrição.
+ */
+@Composable
+fun ObraTorii(mangaId: Long, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val repo = remember { context.appGraph.seitenRepository }
+    val scope = rememberCoroutineScope()
+    val meta by remember(mangaId) { repo.observarMeta(mangaId) }.collectAsState(Meta())
+
+    var menuStatus by remember { mutableStateOf(false) }
+    var editarNota by remember { mutableStateOf(false) }
+    var editarTags by remember { mutableStateOf(false) }
+
+    fun salvar(nova: Meta) {
+        scope.launch { runCatching { repo.salvarMeta(mangaId, nova) } }
+    }
+
+    fun definirStatus(status: StatusLeitura?) {
+        val concluida = when {
+            status == StatusLeitura.CONCLUIDO -> meta.concluidaEm ?: diaDeHoje()
+            else -> null
+        }
+        salvar(meta.copy(status = status?.chave, concluidaEm = concluida))
+    }
+
+    Column(modifier = modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            val status = StatusLeitura.de(meta.status)
+            Box {
+                FilterChip(
+                    selected = status != null,
+                    onClick = { menuStatus = true },
+                    label = { Text(status?.nome ?: "Status") },
+                )
+                DropdownMenu(expanded = menuStatus, onDismissRequest = { menuStatus = false }) {
+                    StatusLeitura.entries.forEach { s ->
+                        DropdownMenuItem(
+                            text = { Text(s.nome) },
+                            onClick = {
+                                menuStatus = false
+                                definirStatus(s)
+                            },
+                        )
+                    }
+                    if (status != null) {
+                        DropdownMenuItem(
+                            text = { Text("Sem status") },
+                            onClick = {
+                                menuStatus = false
+                                definirStatus(null)
+                            },
+                        )
+                    }
+                }
+            }
+            FilterChip(
+                selected = meta.nota != null,
+                onClick = { editarNota = true },
+                label = { Text(meta.nota?.let { "★ $it" } ?: "Nota") },
+            )
+            FilterChip(
+                selected = meta.tags.isNotEmpty(),
+                onClick = { editarTags = true },
+                label = { Text(if (meta.tags.isEmpty()) "Tags" else "Tags (${meta.tags.size})") },
+            )
+        }
+        if (meta.tags.isNotEmpty()) {
+            Text(
+                meta.tags.joinToString("   ") { "#$it" },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(top = 4.dp, start = 4.dp),
+            )
+        }
+    }
+
+    if (editarNota) {
+        NotaDialog(
+            inicial = meta.nota,
+            onFechar = { editarNota = false },
+            onSalvar = { nota ->
+                editarNota = false
+                salvar(meta.copy(nota = nota))
+            },
+        )
+    }
+    if (editarTags) {
+        val sugestoes by produceState(emptyList<String>()) { value = runCatching { repo.todasTags() }.getOrDefault(emptyList()) }
+        TagsDialog(
+            inicial = meta.tags,
+            sugestoes = sugestoes,
+            onFechar = { editarTags = false },
+            onSalvar = { tags ->
+                editarTags = false
+                salvar(meta.copy(tags = tags))
+            },
+        )
+    }
+}
+
+@Composable
+private fun NotaDialog(inicial: Int?, onFechar: () -> Unit, onSalvar: (Int?) -> Unit) {
+    var valor by remember { mutableFloatStateOf((inicial ?: 7).toFloat()) }
+    AlertDialog(
+        onDismissRequest = onFechar,
+        title = { Text("Nota: ${valor.roundToInt()}") },
+        text = {
+            Slider(value = valor, onValueChange = { valor = it }, valueRange = 0f..10f, steps = 9)
+        },
+        confirmButton = { TextButton(onClick = { onSalvar(valor.roundToInt()) }) { Text("Salvar") } },
+        dismissButton = {
+            Row {
+                if (inicial != null) TextButton(onClick = { onSalvar(null) }) { Text("Remover") }
+                TextButton(onClick = onFechar) { Text("Cancelar") }
+            }
+        },
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TagsDialog(
+    inicial: List<String>,
+    sugestoes: List<String>,
+    onFechar: () -> Unit,
+    onSalvar: (List<String>) -> Unit,
+) {
+    val tags = remember { mutableStateListOf<String>().apply { addAll(inicial) } }
+    var texto by remember { mutableStateOf("") }
+
+    fun adicionar(t: String) {
+        val limpo = t.trim().removePrefix("#").trim()
+        if (limpo.isNotEmpty() && tags.none { it.equals(limpo, ignoreCase = true) }) tags.add(limpo)
+        texto = ""
+    }
+
+    AlertDialog(
+        onDismissRequest = onFechar,
+        title = { Text("Tags") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = texto,
+                    onValueChange = { novo ->
+                        if (novo.endsWith(",")) adicionar(novo.dropLast(1)) else texto = novo
+                    },
+                    label = { Text("Nova tag") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { adicionar(texto) }),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (tags.isNotEmpty()) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        tags.toList().forEach { t ->
+                            FilterChip(selected = true, onClick = { tags.remove(t) }, label = { Text("#$t  ✕") })
+                        }
+                    }
+                }
+                val livres = sugestoes.filter { s -> tags.none { it.equals(s, ignoreCase = true) } }.take(12)
+                if (livres.isNotEmpty()) {
+                    Text("Já usadas", style = MaterialTheme.typography.labelMedium)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        livres.forEach { s ->
+                            FilterChip(selected = false, onClick = { adicionar(s) }, label = { Text("#$s") })
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                if (texto.isNotBlank()) adicionar(texto)
+                onSalvar(tags.toList())
+            }) { Text("Salvar") }
+        },
+        dismissButton = { TextButton(onClick = onFechar) { Text("Cancelar") } },
+    )
+}

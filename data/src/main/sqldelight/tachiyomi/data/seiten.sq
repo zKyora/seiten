@@ -81,3 +81,32 @@ anotarSeVazio:
 UPDATE manga
 SET user_notes = :notas
 WHERE id = :mangaId AND user_notes = '';
+
+apagarObra:
+DELETE FROM seiten_obra
+WHERE manga_id = :mangaId;
+
+todasTags:
+SELECT tags
+FROM seiten_obra;
+
+-- Quantas obras da biblioteca há em cada status
+contarStatus:
+SELECT O.status, count(*)
+FROM seiten_obra O
+JOIN manga M ON M.id = O.manga_id
+WHERE O.status IS NOT NULL AND M.user_favorite_at IS NOT NULL
+GROUP BY O.status;
+
+-- Leitura nova soma ao que o dia já tinha
+somarDia:
+INSERT INTO seiten_dia(dia, segundos, capitulos)
+VALUES (:dia, :segundos, :capitulos)
+ON CONFLICT(dia) DO UPDATE SET
+    segundos = segundos + excluded.segundos,
+    capitulos = capitulos + excluded.capitulos;
+
+eventosDesde:
+SELECT dia, generos
+FROM seiten_evento
+WHERE dia >= :desde;

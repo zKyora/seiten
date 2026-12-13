@@ -1,5 +1,6 @@
 package eu.kanade.presentation.more.stats
 
+import dev.kyora.seiten.stats.RitmoSection
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -37,6 +38,10 @@ fun StatsScreenContent(
         contentPadding = paddingValues,
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
     ) {
+        item {
+            // Torii: tempo por dia, sequência, gêneros do ano e status
+            RitmoSection()
+        }
         item {
             OverviewSection(state.overview)
         }

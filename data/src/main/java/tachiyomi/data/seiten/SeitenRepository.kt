@@ -3,10 +3,13 @@ package tachiyomi.data.seiten
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import tachiyomi.data.Database
+import tachiyomi.data.subscribeToOneOrNull
 
 /**
  * Seiten: acesso às tabelas próprias do app (status, nota, tags e estatísticas por dia).
@@ -28,6 +31,16 @@ class SeitenRepository(
     )
 
     data class Dia(val dia: String, val segundos: Long, val capitulos: Long)
+
+    /** O que a pessoa marcou numa obra: status (lendo, pausado, concluido, quero), nota de 0 a 10 e tags. */
+    data class Meta(
+        val status: String? = null,
+        val nota: Int? = null,
+        val tags: List<String> = emptyList(),
+        val concluidaEm: String? = null,
+    ) {
+        val vazia: Boolean get() = status == null && nota == null && tags.isEmpty()
+    }
 
     data class Evento(val dia: String, val generos: List<String>, val source: Long?, val url: String?)
 
@@ -95,6 +108,63 @@ class SeitenRepository(
             }
         }
         return aplicadas
+    }
+
+    fun observarMeta(mangaId: Long): Flow<Meta> {
+        return database.seitenQueries
+            .obra(mangaId) { _, status, nota, tags, concluidaEm -> Meta(status, nota?.toInt(), lerLista(tags), concluidaEm) }
+            .subscribeToOneOrNull()
+            .map { it ?: Meta() }
+    }
+
+    suspend fun salvarMeta(mangaId: Long, meta: Meta) {
+        if (meta.vazia) {
+            database.seitenQueries.apagarObra(mangaId)
+        } else {
+            database.seitenQueries.salvarObra(
+                mangaId = mangaId,
+                status = meta.status,
+                nota = meta.nota?.toLong(),
+                tags = escreverLista(meta.tags),
+                concluidaEm = meta.concluidaEm,
+            )
+        }
+    }
+
+    /** Todas as tags já usadas, da mais usada para a menos usada. */
+    suspend fun todasTags(): List<String> {
+        return database.seitenQueries.todasTags().awaitAsList()
+            .flatMap(::lerLista)
+            .groupingBy { it }
+            .eachCount()
+            .entries
+            .sortedByDescending { it.value }
+            .map { it.key }
+    }
+
+    suspend fun contarStatus(): Map<String, Long> {
+        return database.seitenQueries.contarStatus { status, total -> status to total }
+            .awaitAsList()
+            .mapNotNull { (status, total) -> status?.let { it to total } }
+            .toMap()
+    }
+
+    /** Soma tempo de leitura (em segundos) e capítulos terminados ao dia informado (2026-12-13). */
+    suspend fun somarLeitura(dia: String, segundos: Long, capitulos: Long) {
+        if (segundos <= 0 && capitulos <= 0) return
+        database.seitenQueries.somarDia(dia = dia, segundos = segundos, capitulos = capitulos)
+    }
+
+    /** Guarda um capítulo terminado com os gêneros da obra, para as estatísticas do ano. */
+    suspend fun registrarCapitulo(mangaId: Long, dia: String, generos: List<String>) {
+        database.transaction {
+            database.seitenQueries.somarDia(dia = dia, segundos = 0, capitulos = 1)
+            database.seitenQueries.inserirEvento(mangaId = mangaId, dia = dia, generos = escreverLista(generos))
+        }
+    }
+
+    suspend fun generosDesde(dia: String): List<List<String>> {
+        return database.seitenQueries.eventosDesde(dia) { _, generos -> lerLista(generos) }.awaitAsList()
     }
 
     private suspend fun idDaObra(source: Long, url: String): Long? {

@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.ui.reader
 
+import tachiyomi.data.seiten.SeitenRepository
+import dev.kyora.seiten.stats.diaDeHoje
 import android.content.Context
 import android.net.Uri
 import androidx.annotation.IntRange
@@ -129,7 +131,11 @@ class ReaderViewModel(
     private val coverCache: CoverCache,
     private val chapterCache: ChapterCache,
     private val downloadCache: DownloadCache,
+    private val seitenRepository: SeitenRepository,
 ) : ViewModel() {
+
+    // Torii: capítulos já contados nas estatísticas nesta sessão do leitor
+    private val capitulosContados = mutableSetOf<Long>()
 
     @AssistedFactory
     @ViewModelAssistedFactoryKey(ReaderViewModel::class)
@@ -660,6 +666,15 @@ class ReaderViewModel(
         if (incognitoMode || page.status is Page.State.Error) return
 
         val read = readerChapter.chapter.read || readerChapter.pages?.lastIndex == pageIndex
+        // Torii: capítulo terminado agora pela primeira vez entra nas estatísticas (dia e gêneros)
+        if (!readerChapter.chapter.read && read && capitulosContados.add(readerChapter.chapter.id)) {
+            val obra = manga
+            if (obra != null) {
+                appScope.launch {
+                    runCatching { seitenRepository.registrarCapitulo(obra.id, diaDeHoje(), obra.genre.orEmpty()) }
+                }
+            }
+        }
         // A page change in another chapter would replace that chapter's pending save
         if (pendingProgressChapter != readerChapter) saveChapterProgress()
         readerChapter.update { it.copy(lastPageRead = pageIndex, read = read) }
@@ -755,6 +770,8 @@ class ReaderViewModel(
             chapterReadStartTime = null
 
             upsertHistory.await(HistoryUpdate(chapterId, endTime, sessionReadDuration))
+            // Torii: tempo de leitura do dia
+            runCatching { seitenRepository.somarLeitura(diaDeHoje(), sessionReadDuration / 1000, 0) }
         }
     }
 

@@ -1,5 +1,6 @@
 package mihon.app.di
 
+import tachiyomi.data.seiten.SeitenRepository
 import android.content.Context
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.DependencyGraph
@@ -124,6 +125,9 @@ interface AppGraph : ViewModelGraph {
     val upsertTrack: UpsertTrack
 
     val getExtensionStoreCountAsFlow: GetExtensionStoreCountAsFlow
+
+    // Torii
+    val seitenRepository: SeitenRepository
 
     @DependencyGraph.Factory
     fun interface Factory {

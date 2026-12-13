@@ -1,5 +1,6 @@
 package eu.kanade.presentation.manga
 
+import dev.kyora.seiten.obra.ObraTorii
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
@@ -398,6 +399,11 @@ private fun MangaScreenSmallImpl(
                         )
                     }
 
+                    // Torii: status, nota e tags da obra
+                    item(key = "torii_obra") {
+                        ObraTorii(mangaId = state.manga.id)
+                    }
+
                     item(
                         key = MangaScreenItem.DESCRIPTION_WITH_TAG,
                         contentType = MangaScreenItem.DESCRIPTION_WITH_TAG,
@@ -614,6 +620,7 @@ fun MangaScreenLargeImpl(
                             onEditIntervalClicked = onEditIntervalClicked,
                             onEditCategory = onEditCategoryClicked,
                         )
+                        ObraTorii(mangaId = state.manga.id)
                         ExpandableMangaDescription(
                             defaultExpandState = true,
                             description = state.manga.description,
