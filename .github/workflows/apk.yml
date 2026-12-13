@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           java-version-file: .github/.java-version
           distribution: temurin
@@ -29,7 +29,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Preparar a assinatura (a chave fica nos segredos do repositório, não no código)
-        run: echo "${{ secrets.SEITEN_KEYSTORE }}" | base64 -d > "$RUNNER_TEMP/seiten.keystore"
+        env:
+          CHAVE: ${{ secrets.SEITEN_KEYSTORE }}
+          SENHA: ${{ secrets.SEITEN_KEYSTORE_PASSWORD }}
+        run: |
+          # Para logo no começo se faltar algum segredo, em vez de compilar 10 minutos à toa.
+          if [ -z "$CHAVE" ] || [ -z "$SENHA" ]; then
+            echo "::error::Faltam os segredos SEITEN_KEYSTORE e/ou SEITEN_KEYSTORE_PASSWORD no repositório."
+            exit 1
+          fi
+          printf '%s' "$CHAVE" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/seiten.keystore"
+          keytool -list -keystore "$RUNNER_TEMP/seiten.keystore" -storepass "$SENHA" -alias seiten > /dev/null
+          echo "Chave de assinatura conferida."
 
       - name: Compilar
         env:
