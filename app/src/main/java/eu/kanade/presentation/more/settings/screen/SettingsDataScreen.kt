@@ -42,6 +42,7 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import com.hippo.unifile.UniFile
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.data.CreateBackupScreen
+import dev.kyora.seiten.importacao.ImportarSeitenScreen
 import eu.kanade.presentation.more.settings.screen.data.RestoreBackupScreen
 import eu.kanade.presentation.more.settings.screen.data.StorageInfo
 import eu.kanade.presentation.more.settings.widget.BasePreferenceWidget
@@ -252,6 +253,13 @@ object SettingsDataScreen : SearchableSettings {
                         },
                     )
                 },
+
+                // Seiten: importar do app antigo (servidor Suwayomi no PC)
+                Preference.PreferenceItem.TextPreference(
+                    title = "Importar do Seiten antigo",
+                    subtitle = "Biblioteca, capítulos lidos, status, notas, tags e estatísticas do servidor do PC",
+                    onClick = { navigator.push(ImportarSeitenScreen()) },
+                ),
 
                 // Automatic backups
                 Preference.PreferenceItem.ListPreference(

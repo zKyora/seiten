@@ -1,0 +1,26 @@
+-- Seiten: tabelas próprias (status, nota, tags e estatísticas de leitura).
+
+CREATE TABLE seiten_obra(
+    manga_id INTEGER NOT NULL PRIMARY KEY,
+    status TEXT,
+    nota INTEGER,
+    tags TEXT NOT NULL DEFAULT '[]',
+    concluida_em TEXT,
+    FOREIGN KEY(manga_id) REFERENCES manga(id) ON DELETE CASCADE
+);
+
+CREATE TABLE seiten_dia(
+    dia TEXT NOT NULL PRIMARY KEY,
+    segundos INTEGER NOT NULL,
+    capitulos INTEGER NOT NULL
+);
+
+CREATE TABLE seiten_evento(
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    manga_id INTEGER,
+    dia TEXT NOT NULL,
+    generos TEXT NOT NULL DEFAULT '[]',
+    FOREIGN KEY(manga_id) REFERENCES manga(id) ON DELETE SET NULL
+);
+
+CREATE INDEX seiten_evento_dia_index ON seiten_evento(dia);

@@ -9,6 +9,7 @@ import dev.zacsweers.metro.AssistedInject
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.data.backup.BackupFileValidator
 import eu.kanade.tachiyomi.data.backup.BackupWriter
+import eu.kanade.tachiyomi.data.backup.SeitenBackup
 import eu.kanade.tachiyomi.data.backup.create.creators.CategoriesBackupCreator
 import eu.kanade.tachiyomi.data.backup.create.creators.ExtensionStoresBackupCreator
 import eu.kanade.tachiyomi.data.backup.create.creators.MangaBackupCreator
@@ -55,6 +56,7 @@ class BackupCreator(
     private val extensionStoresBackupCreator: ExtensionStoresBackupCreator,
     private val sourcesBackupCreator: SourcesBackupCreator,
     private val backupFileValidator: BackupFileValidator,
+    private val seitenBackup: SeitenBackup,
 ) {
     @AssistedFactory
     fun interface Factory {
@@ -108,6 +110,9 @@ class BackupCreator(
                             backupPreferences = backupAppPreferences(options),
                             backupExtensionStores = backupExtensionStores(options),
                             backupSourcePreferences = backupSourcePreferences(options),
+                            seitenObras = if (options.libraryEntries) seitenBackup.obras() else emptyList(),
+                            seitenDias = if (options.libraryEntries) seitenBackup.dias() else emptyList(),
+                            seitenEventos = if (options.libraryEntries) seitenBackup.eventos() else emptyList(),
                         ),
                     )
                     if (writer.isEmpty) {

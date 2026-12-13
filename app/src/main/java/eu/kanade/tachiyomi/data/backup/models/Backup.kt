@@ -12,4 +12,8 @@ data class Backup(
     @ProtoNumber(104) var backupPreferences: List<BackupPreference> = emptyList(),
     @ProtoNumber(105) var backupSourcePreferences: List<BackupSourcePreferences> = emptyList(),
     @ProtoNumber(106) var backupExtensionStores: List<BackupExtensionStore> = emptyList(),
+    // Seiten: dados próprios (status, nota, tags e estatísticas). Números altos para não colidir com o Mihon.
+    @ProtoNumber(900) var seitenObras: List<BackupSeitenObra> = emptyList(),
+    @ProtoNumber(901) var seitenDias: List<BackupSeitenDia> = emptyList(),
+    @ProtoNumber(902) var seitenEventos: List<BackupSeitenEvento> = emptyList(),
 )

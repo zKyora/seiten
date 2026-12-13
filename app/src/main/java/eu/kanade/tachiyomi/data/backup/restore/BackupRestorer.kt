@@ -7,6 +7,7 @@ import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import eu.kanade.tachiyomi.data.backup.BackupDecoder
 import eu.kanade.tachiyomi.data.backup.BackupNotifier
+import eu.kanade.tachiyomi.data.backup.SeitenBackup
 import eu.kanade.tachiyomi.data.backup.models.BackupCategory
 import eu.kanade.tachiyomi.data.backup.models.BackupExtensionStore
 import eu.kanade.tachiyomi.data.backup.models.BackupPreference
@@ -53,6 +54,7 @@ class BackupRestorer(
     private val backupDecoder: BackupDecoder,
     private val sourceManager: SourceManager,
     private val stubSourceRepository: StubSourceRepository,
+    private val seitenBackup: SeitenBackup,
 ) {
 
     @AssistedFactory
@@ -137,11 +139,21 @@ class BackupRestorer(
                 restoreSourcePreferences(backup.backupSourcePreferences)
             }
             if (options.libraryEntries) {
-                restoreManga(
+                val restoreMangaJob = restoreManga(
                     uri,
                     if (options.categories) backup.backupCategories else emptyList(),
                     restoreCategoriesJob,
                 )
+                // Seiten: status, nota, tags e estatísticas, depois que as obras já existem no banco.
+                launch {
+                    restoreMangaJob.join()
+                    try {
+                        seitenBackup.restaurar(backup.seitenObras, backup.seitenDias, backup.seitenEventos)
+                    } catch (e: Exception) {
+                        logcat(LogPriority.ERROR, e) { "Falha ao restaurar os dados do Seiten" }
+                        errors.add(Date() to "Dados do Seiten: ${e.message}")
+                    }
+                }
             }
             if (options.extensionStores) {
                 restoreExtensionStores(backup.backupExtensionStores)

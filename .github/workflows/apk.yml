@@ -50,7 +50,7 @@ jobs:
           keyAlias: seiten
           keyPassword: ${{ secrets.SEITEN_KEYSTORE_PASSWORD }}
           SEITEN_VERSION_CODE: ${{ github.run_number }}
-        run: ./gradlew assembleRelease
+        run: ./gradlew assembleRelease :app:testReleaseUnitTest --tests 'dev.kyora.*' --tests 'eu.kanade.tachiyomi.data.backup.*'
 
       - uses: actions/upload-artifact@v4
         with:

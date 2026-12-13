@@ -1,0 +1,82 @@
+-- Dados próprios do Seiten, que o Mihon não tem: status de leitura, nota, tags e estatísticas por dia.
+-- Ficam em tabelas separadas para não mexer nas do Mihon. Listas (tags, gêneros) vão como JSON.
+
+CREATE TABLE seiten_obra(
+    manga_id INTEGER NOT NULL PRIMARY KEY,
+    status TEXT,
+    nota INTEGER,
+    tags TEXT NOT NULL DEFAULT '[]',
+    concluida_em TEXT,
+    FOREIGN KEY(manga_id) REFERENCES manga(id) ON DELETE CASCADE
+);
+
+CREATE TABLE seiten_dia(
+    dia TEXT NOT NULL PRIMARY KEY,
+    segundos INTEGER NOT NULL,
+    capitulos INTEGER NOT NULL
+);
+
+CREATE TABLE seiten_evento(
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    manga_id INTEGER,
+    dia TEXT NOT NULL,
+    generos TEXT NOT NULL DEFAULT '[]',
+    FOREIGN KEY(manga_id) REFERENCES manga(id) ON DELETE SET NULL
+);
+
+CREATE INDEX seiten_evento_dia_index ON seiten_evento(dia);
+
+obras:
+SELECT O.manga_id, O.status, O.nota, O.tags, O.concluida_em, M.source_id, M.remote_url
+FROM seiten_obra O
+JOIN manga M ON M.id = O.manga_id;
+
+obra:
+SELECT manga_id, status, nota, tags, concluida_em
+FROM seiten_obra
+WHERE manga_id = :mangaId;
+
+salvarObra:
+INSERT INTO seiten_obra(manga_id, status, nota, tags, concluida_em)
+VALUES (:mangaId, :status, :nota, :tags, :concluidaEm)
+ON CONFLICT(manga_id) DO UPDATE SET
+    status = excluded.status,
+    nota = excluded.nota,
+    tags = excluded.tags,
+    concluida_em = excluded.concluida_em;
+
+dias:
+SELECT dia, segundos, capitulos
+FROM seiten_dia;
+
+-- Ao restaurar por cima de dados que já existem, fica o maior valor de cada dia (não soma duas vezes).
+juntarDia:
+INSERT INTO seiten_dia(dia, segundos, capitulos)
+VALUES (:dia, :segundos, :capitulos)
+ON CONFLICT(dia) DO UPDATE SET
+    segundos = max(segundos, excluded.segundos),
+    capitulos = max(capitulos, excluded.capitulos);
+
+eventos:
+SELECT E.dia, E.generos, M.source_id, M.remote_url
+FROM seiten_evento E
+LEFT JOIN manga M ON M.id = E.manga_id
+ORDER BY E.id;
+
+inserirEvento:
+INSERT INTO seiten_evento(manga_id, dia, generos)
+VALUES (:mangaId, :dia, :generos);
+
+apagarEventos:
+DELETE FROM seiten_evento;
+
+idDaObra:
+SELECT id
+FROM manga
+WHERE source_id = :sourceId AND remote_url = :url;
+
+-- A anotação do app antigo vira a nota da obra no Mihon, só se ela ainda estiver vazia.
+anotarSeVazio:
+UPDATE manga
+SET user_notes = :notas
+WHERE id = :mangaId AND user_notes = '';
