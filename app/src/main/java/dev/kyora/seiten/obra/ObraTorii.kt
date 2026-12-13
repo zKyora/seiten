@@ -36,7 +36,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import dev.kyora.seiten.stats.StatusLeitura
-import dev.kyora.seiten.stats.diaDeHoje
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -50,9 +49,16 @@ import kotlin.math.roundToInt
  * A anotação continua sendo a "nota" do próprio Mihon, na descrição.
  */
 @Composable
-fun ObraTorii(mangaId: Long, modifier: Modifier = Modifier) {
+fun ObraTorii(
+    mangaId: Long,
+    favorita: Boolean,
+    onRemover: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
     val repo = remember { context.appGraph.seitenRepository }
+    val statusCategorias = remember { context.appGraph.statusCategorias }
+    val statusAtual by remember(mangaId) { statusCategorias.observar(mangaId) }.collectAsState(null)
     val scope = rememberCoroutineScope()
     val meta by remember(mangaId) { repo.observarMeta(mangaId) }.collectAsState(Meta())
 
@@ -67,12 +73,12 @@ fun ObraTorii(mangaId: Long, modifier: Modifier = Modifier) {
         }
     }
 
-    fun definirStatus(status: StatusLeitura?) {
-        val concluida = when {
-            status == StatusLeitura.CONCLUIDO -> meta.concluidaEm ?: diaDeHoje()
-            else -> null
+    // Escolher um status coloca a obra na biblioteca, na seção desse status
+    fun definirStatus(status: StatusLeitura) {
+        scope.launch {
+            runCatching { withContext(Dispatchers.IO) { statusCategorias.definir(mangaId, status) } }
+                .onFailure { context.toast("Não consegui mudar o status: ${it.message ?: it.javaClass.simpleName}") }
         }
-        salvar(meta.copy(status = status?.chave, concluidaEm = concluida))
     }
 
     Column(modifier = modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
@@ -80,12 +86,12 @@ fun ObraTorii(mangaId: Long, modifier: Modifier = Modifier) {
             modifier = Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            val status = StatusLeitura.de(meta.status)
+            val status = if (favorita) statusAtual else null
             Box {
                 FilterChip(
                     selected = status != null,
                     onClick = { menuStatus = true },
-                    label = { Text(status?.nome ?: "Status") },
+                    label = { Text(status?.nome ?: "Adicionar à biblioteca") },
                 )
                 DropdownMenu(expanded = menuStatus, onDismissRequest = { menuStatus = false }) {
                     StatusLeitura.entries.forEach { s ->
@@ -97,12 +103,12 @@ fun ObraTorii(mangaId: Long, modifier: Modifier = Modifier) {
                             },
                         )
                     }
-                    if (status != null) {
+                    if (favorita) {
                         DropdownMenuItem(
-                            text = { Text("Sem status") },
+                            text = { Text("Remover da biblioteca") },
                             onClick = {
                                 menuStatus = false
-                                definirStatus(null)
+                                onRemover()
                             },
                         )
                     }

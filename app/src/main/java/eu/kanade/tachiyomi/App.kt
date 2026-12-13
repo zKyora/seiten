@@ -58,6 +58,7 @@ import eu.kanade.tachiyomi.util.system.notify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.onEach
 import logcat.AndroidLogcatLogger
 import logcat.LogPriority
@@ -201,6 +202,11 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
             .launchIn(scope)
 
         aplicarVisualDoTorii()
+        // Torii: troca as categorias antigas pelas seções de status (uma vez só)
+        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { graph.statusCategorias.migrarUmaVez() }
+                .onFailure { logcat(LogPriority.ERROR, it) { "Falha ao migrar categorias para status" } }
+        }
         setAppCompatDelegateThemeMode(uiPreferences.themeMode.get())
 
         // Updates widget update

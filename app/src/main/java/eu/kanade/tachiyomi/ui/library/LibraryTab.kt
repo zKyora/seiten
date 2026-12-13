@@ -30,10 +30,6 @@ import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.library.DeleteLibraryMangaDialog
 import eu.kanade.presentation.library.LibrarySettingsDialog
 import eu.kanade.presentation.library.components.ContinuarCard
-import eu.kanade.presentation.library.components.FILTRO_TODOS
-import eu.kanade.presentation.library.components.StatusPills
-import dev.kyora.seiten.stats.StatusLeitura
-import dev.kyora.seiten.stats.statusDaObra
 import eu.kanade.presentation.library.components.LibraryContent
 import eu.kanade.presentation.library.components.LibraryToolbar
 import eu.kanade.presentation.manga.components.LibraryBottomActionMenu
@@ -96,15 +92,7 @@ data object LibraryTab : Tab {
         val settingsViewModel = metroViewModel<LibrarySettingsViewModel>()
         val state by viewModel.state.collectAsStateWithLifecycle()
         val continuar by viewModel.continuar.collectAsStateWithLifecycle()
-        val statusPorObra by viewModel.statusPorObra.collectAsStateWithLifecycle()
-        val filtroStatus by viewModel.filtroStatus.collectAsStateWithLifecycle()
         val buscando = !state.searchQuery.isNullOrEmpty()
-        fun statusDe(item: LibraryItem) = statusDaObra(
-            definido = statusPorObra[item.id],
-            lidos = item.libraryManga.readCount,
-            naoLidos = item.libraryManga.unreadCount,
-            statusDaFonte = item.libraryManga.manga.status,
-        )
 
         val snackbarHostState = remember { SnackbarHostState() }
 
@@ -228,14 +216,7 @@ data object LibraryTab : Tab {
                         getItemCountForCategory = { state.getItemCountForCategory(it) },
                         getDisplayMode = { viewModel.getDisplayMode() },
                         getColumnsForOrientation = { viewModel.getColumnsForOrientation(it) },
-                        getItemsForCategory = { categoria ->
-                            val itens = state.getItemsForCategory(categoria)
-                            if (buscando || filtroStatus == FILTRO_TODOS) {
-                                itens
-                            } else {
-                                itens.filter { statusDe(it).chave == filtroStatus }
-                            }
-                        },
+                        getItemsForCategory = { state.getItemsForCategory(it) },
                         cabecalho = continuar
                             ?.takeIf { state.selection.isEmpty() && !buscando }
                             ?.let { c ->
@@ -259,20 +240,6 @@ data object LibraryTab : Tab {
                                     )
                                 }
                             },
-                        subcabecalho = if (buscando) {
-                            null
-                        } else {
-                            {
-                                val itens = state.activeCategory?.let { state.getItemsForCategory(it) }.orEmpty()
-                                val contagem = itens.groupingBy { statusDe(it).chave }.eachCount()
-                                StatusPills(
-                                    opcoes = listOf(FILTRO_TODOS to "Todos ${itens.size}") +
-                                        StatusLeitura.entries.map { it.chave to "${it.nome} ${contagem[it.chave] ?: 0}" },
-                                    selecionada = filtroStatus,
-                                    onEscolher = viewModel::escolherStatus,
-                                )
-                            }
-                        },
                     )
                 }
             }

@@ -401,7 +401,11 @@ private fun MangaScreenSmallImpl(
 
                     // Torii: status, nota e tags da obra
                     item(key = "torii_obra") {
-                        ObraTorii(mangaId = state.manga.id)
+                        ObraTorii(
+                            mangaId = state.manga.id,
+                            favorita = state.manga.favorite,
+                            onRemover = onAddToLibraryClicked,
+                        )
                     }
 
                     item(
@@ -620,7 +624,11 @@ fun MangaScreenLargeImpl(
                             onEditIntervalClicked = onEditIntervalClicked,
                             onEditCategory = onEditCategoryClicked,
                         )
-                        ObraTorii(mangaId = state.manga.id)
+                        ObraTorii(
+                            mangaId = state.manga.id,
+                            favorita = state.manga.favorite,
+                            onRemover = onAddToLibraryClicked,
+                        )
                         ExpandableMangaDescription(
                             defaultExpandState = true,
                             description = state.manga.description,

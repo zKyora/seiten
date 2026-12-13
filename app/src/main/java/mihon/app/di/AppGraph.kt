@@ -128,6 +128,7 @@ interface AppGraph : ViewModelGraph {
 
     // Torii
     val seitenRepository: SeitenRepository
+    val statusCategorias: dev.kyora.seiten.status.StatusCategorias
 
     @DependencyGraph.Factory
     fun interface Factory {

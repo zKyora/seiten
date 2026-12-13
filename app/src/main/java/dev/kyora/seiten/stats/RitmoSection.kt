@@ -36,7 +36,8 @@ fun RitmoSection(modifier: Modifier = Modifier) {
                 val hoje = LocalDate.now()
                 Dados(
                     ritmo = calcularRitmo(repo.dias(), repo.generosDesde("${hoje.year}-01-01"), hoje),
-                    status = repo.contarStatus(),
+                    status = context.appGraph.statusCategorias.contar()
+                        .entries.associate { it.key.chave to it.value.toLong() },
                 )
             }.getOrNull()
         }

@@ -1,5 +1,6 @@
 package eu.kanade.presentation.library.components
 
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -18,15 +19,29 @@ internal fun LazyLibraryGrid(
     contentPadding: PaddingValues,
     content: LazyGridScope.() -> Unit,
 ) {
+    // Torii: o card "Continuar lendo" entra como primeiro item da grade e rola junto com as obras
+    val cabecalho = LocalCabecalhoBiblioteca.current
     FastScrollLazyVerticalGrid(
         columns = if (columns == 0) GridCells.Adaptive(128.dp) else GridCells.Fixed(columns),
         modifier = modifier,
         contentPadding = contentPadding + PaddingValues(8.dp),
         verticalArrangement = Arrangement.spacedBy(CommonMangaItemDefaults.GridVerticalSpacer),
         horizontalArrangement = Arrangement.spacedBy(CommonMangaItemDefaults.GridHorizontalSpacer),
-        content = content,
+        content = {
+            if (cabecalho != null) {
+                item(
+                    key = "torii_cabecalho",
+                    span = { GridItemSpan(maxLineSpan) },
+                    contentType = { "torii_cabecalho" },
+                ) { cabecalho() }
+            }
+            content()
+        },
     )
 }
+
+/** Torii: conteúdo do topo da biblioteca (card "Continuar lendo"), que rola junto com a grade. */
+val LocalCabecalhoBiblioteca = staticCompositionLocalOf<(@Composable () -> Unit)?> { null }
 
 internal fun LazyGridScope.globalSearchItem(
     searchQuery: String?,

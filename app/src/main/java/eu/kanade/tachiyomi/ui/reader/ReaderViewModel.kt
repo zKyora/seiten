@@ -132,6 +132,7 @@ class ReaderViewModel(
     private val chapterCache: ChapterCache,
     private val downloadCache: DownloadCache,
     private val seitenRepository: SeitenRepository,
+    private val statusCategorias: dev.kyora.seiten.status.StatusCategorias,
 ) : ViewModel() {
 
     // Torii: capítulos já contados nas estatísticas nesta sessão do leitor
@@ -672,6 +673,8 @@ class ReaderViewModel(
             if (obra != null) {
                 appScope.launch {
                     runCatching { seitenRepository.registrarCapitulo(obra.id, diaDeHoje(), obra.genre.orEmpty()) }
+                    // Torii: obra em "Quero ler" passa para "Lendo" ao terminar um capítulo
+                    if (obra.favorite && !incognitoMode) runCatching { statusCategorias.aoLer(obra.id) }
                 }
             }
         }

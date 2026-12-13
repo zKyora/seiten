@@ -24,10 +24,14 @@ internal fun LibraryList(
     searchQuery: String?,
     onGlobalSearchClicked: () -> Unit,
 ) {
+    val cabecalho = LocalCabecalhoBiblioteca.current
     FastScrollLazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = contentPadding + PaddingValues(vertical = 8.dp),
     ) {
+        if (cabecalho != null) {
+            item(key = "torii_cabecalho") { cabecalho() }
+        }
         item {
             if (!searchQuery.isNullOrEmpty()) {
                 GlobalSearchItem(

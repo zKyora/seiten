@@ -1,5 +1,6 @@
 package eu.kanade.presentation.library.components
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -46,7 +47,6 @@ fun LibraryContent(
     getColumnsForOrientation: (Boolean) -> PreferenceMutableState<Int>,
     getItemsForCategory: (Category) -> List<LibraryItem>,
     cabecalho: (@Composable () -> Unit)? = null,
-    subcabecalho: (@Composable () -> Unit)? = null,
 ) {
     Column(
         modifier = Modifier.padding(
@@ -60,8 +60,6 @@ fun LibraryContent(
         val scope = rememberCoroutineScope()
         var isRefreshing by remember(pagerState.currentPage) { mutableStateOf(false) }
 
-        // Torii: card "Continuar" acima das abas
-        cabecalho?.invoke()
 
         if (showPageTabs && categories.isNotEmpty() && (categories.size > 1 || !categories.first().isSystemCategory)) {
             LaunchedEffect(categories) {
@@ -81,9 +79,6 @@ fun LibraryContent(
             )
         }
 
-        // Torii: pílulas de status abaixo das abas
-        subcabecalho?.invoke()
-
         PullRefresh(
             refreshing = isRefreshing,
             enabled = selection.isEmpty(),
@@ -97,6 +92,7 @@ fun LibraryContent(
                 }
             },
         ) {
+            CompositionLocalProvider(LocalCabecalhoBiblioteca provides cabecalho) {
             LibraryPager(
                 state = pagerState,
                 contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
@@ -118,6 +114,7 @@ fun LibraryContent(
                 onLongClickManga = onToggleRangeSelection,
                 onClickContinueReading = onContinueReadingClicked,
             )
+            }
         }
 
         LaunchedEffect(pagerState.currentPage) {

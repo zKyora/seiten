@@ -64,8 +64,6 @@ import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.history.interactor.GetNextChapters
 import tachiyomi.domain.history.repository.HistoryRepository
-import tachiyomi.data.seiten.SeitenRepository
-import dev.kyora.seiten.stats.StatusLeitura
 import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.library.model.LibrarySort
@@ -105,7 +103,6 @@ class LibraryViewModel(
     private val downloadCache: DownloadCache,
     private val trackerManager: TrackerManager,
     private val historyRepository: HistoryRepository,
-    private val seitenRepository: SeitenRepository,
 ) : ViewModel() {
 
     /** Torii: a última obra lida e o próximo capítulo, para o card "Continuar" no topo da biblioteca. */
@@ -120,16 +117,6 @@ class LibraryViewModel(
         val lidoEm: Long?,
     )
 
-    /** Torii: status marcado à mão em cada obra (id → chave) e a pílula de status escolhida na biblioteca. */
-    val statusPorObra: StateFlow<Map<Long, String>> = seitenRepository.observarStatus()
-        .catch { emit(emptyMap()) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
-
-    val filtroStatus = MutableStateFlow(StatusLeitura.LENDO.chave)
-
-    fun escolherStatus(chave: String) {
-        filtroStatus.value = chave
-    }
 
     val continuar: StateFlow<Continuar?> = historyRepository.getHistory("")
         .map { it.firstOrNull() }
