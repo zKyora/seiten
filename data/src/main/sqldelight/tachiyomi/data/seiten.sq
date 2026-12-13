@@ -57,11 +57,12 @@ ON CONFLICT(dia) DO UPDATE SET
     segundos = max(segundos, excluded.segundos),
     capitulos = max(capitulos, excluded.capitulos);
 
+-- (o apelido "E" não serve: o SQLDelight lê E como o expoente de um número)
 eventos:
-SELECT E.dia, E.generos, M.source_id, M.remote_url
-FROM seiten_evento E
-LEFT JOIN manga M ON M.id = E.manga_id
-ORDER BY E.id;
+SELECT EV.dia, EV.generos, M.source_id, M.remote_url
+FROM seiten_evento EV
+LEFT JOIN manga M ON M.id = EV.manga_id
+ORDER BY EV.id;
 
 inserirEvento:
 INSERT INTO seiten_evento(manga_id, dia, generos)
