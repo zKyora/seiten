@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -63,9 +64,10 @@ fun ContinuarCard(
             onClick = onAbrirObra,
         )
         Column(
+            // Torii: sem altura fixa — com título em 2 linhas ou fonte maior do sistema o botão não é esmagado
             modifier = Modifier
                 .weight(1f)
-                .height(132.dp),
+                .heightIn(min = 132.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Text(
@@ -88,14 +90,21 @@ fun ContinuarCard(
             Text(
                 text = buildString {
                     append("Cap. ").append(numeroCapitulo(capituloLido)).append(" de ").append(total)
-                    lidoEm?.let { append(" · ").append(DateUtils.getRelativeTimeSpanString(it).toString().lowercase()) }
+                    lidoEm?.let {
+                        append(" · ")
+                        if (System.currentTimeMillis() - it < DateUtils.MINUTE_IN_MILLIS) {
+                            append("agora")
+                        } else {
+                            append(DateUtils.getRelativeTimeSpanString(it).toString().lowercase())
+                        }
+                    }
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
             )
             BarraProgresso(if (total > 0) lidos.toFloat() / total else 0f)
-            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.BottomStart) {
+            Box(modifier = Modifier.padding(top = 4.dp), contentAlignment = Alignment.BottomStart) {
                 if (temProximo) {
                     Box(
                         modifier = Modifier
