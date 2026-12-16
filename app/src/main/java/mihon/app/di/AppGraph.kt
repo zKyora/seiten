@@ -130,6 +130,8 @@ interface AppGraph : ViewModelGraph {
     val seitenRepository: SeitenRepository
     val getChaptersByMangaId: tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
     val statusCategorias: dev.kyora.seiten.status.StatusCategorias
+    val getManga: tachiyomi.domain.manga.interactor.GetManga
+    val getDuplicateLibraryManga: tachiyomi.domain.manga.interactor.GetDuplicateLibraryManga
 
     @DependencyGraph.Factory
     fun interface Factory {

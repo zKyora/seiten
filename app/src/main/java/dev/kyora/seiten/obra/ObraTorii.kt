@@ -82,12 +82,51 @@ fun ObraTorii(
         }
     }
 
+    // Obra parecida que já está na biblioteca (mesmo título em outra fonte), para confirmar antes de duplicar
+    var repetida by remember { mutableStateOf<Pair<StatusLeitura, List<String>>?>(null) }
+
     // Escolher um status coloca a obra na biblioteca, na seção desse status
-    fun definirStatus(status: StatusLeitura) {
+    fun definirStatus(status: StatusLeitura, conferirRepetida: Boolean = true) {
         scope.launch {
-            runCatching { withContext(Dispatchers.IO) { statusCategorias.definir(mangaId, status) } }
-                .onFailure { context.toast("Não consegui mudar o status: ${it.message ?: it.javaClass.simpleName}") }
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    if (!favorita && conferirRepetida) {
+                        val grafo = context.appGraph
+                        val iguais = grafo.getManga.await(mangaId)
+                            ?.let { grafo.getDuplicateLibraryManga(it) }
+                            .orEmpty()
+                        if (iguais.isNotEmpty()) {
+                            repetida = status to iguais.map { d ->
+                                val fonte = grafo.sourceManager.getOrStub(d.manga.source).name
+                                "${d.manga.title} ($fonte, ${d.chapterCount} caps.)"
+                            }
+                            return@withContext
+                        }
+                    }
+                    statusCategorias.definir(mangaId, status)
+                }
+            }.onFailure { context.toast("Não consegui mudar o status: ${it.message ?: it.javaClass.simpleName}") }
         }
+    }
+
+    repetida?.let { (status, iguais) ->
+        AlertDialog(
+            onDismissRequest = { repetida = null },
+            title = { Text("Você já tem esta obra") },
+            text = {
+                Text(
+                    "Já está na sua biblioteca por outra fonte:\n\n" + iguais.joinToString("\n") { "• $it" } +
+                        "\n\nPara trocar de fonte sem duplicar, use Migrar na obra que você já tem.",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    repetida = null
+                    definirStatus(status, conferirRepetida = false)
+                }) { Text("Adicionar mesmo assim") }
+            },
+            dismissButton = { TextButton(onClick = { repetida = null }) { Text("Cancelar") } },
+        )
     }
 
     Column(

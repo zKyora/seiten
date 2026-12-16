@@ -55,6 +55,7 @@ class BackupRestorer(
     private val sourceManager: SourceManager,
     private val stubSourceRepository: StubSourceRepository,
     private val seitenBackup: SeitenBackup,
+    private val statusCategorias: dev.kyora.seiten.status.StatusCategorias,
 ) {
 
     @AssistedFactory
@@ -152,6 +153,12 @@ class BackupRestorer(
                     } catch (e: Exception) {
                         logcat(LogPriority.ERROR, e) { "Falha ao restaurar os dados do Seiten" }
                         errors.add(Date() to "Dados do Seiten: ${e.message}")
+                    }
+                    // Torii: obras que vieram sem seção de status (backup antigo ou de outro app) ganham uma
+                    try {
+                        statusCategorias.reconciliar()
+                    } catch (e: Exception) {
+                        logcat(LogPriority.ERROR, e) { "Falha ao arrumar as seções de status" }
                     }
                 }
             }

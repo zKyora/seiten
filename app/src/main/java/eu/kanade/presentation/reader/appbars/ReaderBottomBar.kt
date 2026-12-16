@@ -17,13 +17,16 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
@@ -55,6 +58,7 @@ fun ReaderBottomBar(
     onClickNoturno: () -> Unit,
     onClickSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    direitaParaEsquerda: Boolean = false,
 ) {
     Column(
         modifier = modifier
@@ -70,23 +74,29 @@ fun ReaderBottomBar(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.widthIn(min = 54.dp),
                 )
-                Slider(
-                    value = currentPage.toFloat().coerceIn(1f, totalPages.toFloat()),
-                    onValueChange = { onPageIndexChange(it.roundToInt() - 1) },
-                    onValueChangeFinished = onPageIndexChangeFinished,
-                    valueRange = 1f..totalPages.toFloat(),
-                    steps = (totalPages - 2).coerceAtLeast(0),
-                    colors = SliderDefaults.colors(
-                        thumbColor = MaterialTheme.colorScheme.primary,
-                        activeTrackColor = MaterialTheme.colorScheme.primary,
-                        inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        activeTickColor = MaterialTheme.colorScheme.primary.copy(alpha = 0f),
-                        inactiveTickColor = MaterialTheme.colorScheme.primary.copy(alpha = 0f),
-                    ),
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(28.dp),
-                )
+                // Em mangá lido da direita para a esquerda, a barra também anda para a esquerda
+                CompositionLocalProvider(
+                    LocalLayoutDirection provides
+                        if (direitaParaEsquerda) LayoutDirection.Rtl else LayoutDirection.Ltr,
+                ) {
+                    Slider(
+                        value = currentPage.toFloat().coerceIn(1f, totalPages.toFloat()),
+                        onValueChange = { onPageIndexChange(it.roundToInt() - 1) },
+                        onValueChangeFinished = onPageIndexChangeFinished,
+                        valueRange = 1f..totalPages.toFloat(),
+                        steps = (totalPages - 2).coerceAtLeast(0),
+                        colors = SliderDefaults.colors(
+                            thumbColor = MaterialTheme.colorScheme.primary,
+                            activeTrackColor = MaterialTheme.colorScheme.primary,
+                            inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            activeTickColor = MaterialTheme.colorScheme.primary.copy(alpha = 0f),
+                            inactiveTickColor = MaterialTheme.colorScheme.primary.copy(alpha = 0f),
+                        ),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(28.dp),
+                    )
+                }
             }
         }
         Row(

@@ -207,8 +207,11 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
         aplicarLeitorDoTorii()
         // Torii: troca as categorias antigas pelas seções de status (uma vez só)
         scope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            runCatching { graph.statusCategorias.migrarUmaVez() }
-                .onFailure { logcat(LogPriority.ERROR, it) { "Falha ao migrar categorias para status" } }
+            runCatching {
+                graph.statusCategorias.migrarUmaVez()
+                // Obra da biblioteca que ficou sem seção de status volta para uma
+                graph.statusCategorias.reconciliar()
+            }.onFailure { logcat(LogPriority.ERROR, it) { "Falha ao arrumar as seções de status" } }
         }
         setAppCompatDelegateThemeMode(uiPreferences.themeMode.get())
 

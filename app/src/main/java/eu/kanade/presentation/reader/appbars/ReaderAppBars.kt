@@ -151,6 +151,7 @@ fun ReaderAppBars(
                     .background(backgroundColor)
                     .windowInsetsPadding(WindowInsets.navigationBars),
                 mostrarPaginas = chapterNavigatorType.isHorizontal(),
+                direitaParaEsquerda = chapterNavigatorType == ChapterNavigatorType.HORIZONTAL_RTL,
                 currentPage = currentPage,
                 totalPages = totalPages,
                 onPageIndexChange = onPageIndexChange,

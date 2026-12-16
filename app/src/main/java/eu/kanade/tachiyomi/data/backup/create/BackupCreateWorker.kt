@@ -70,12 +70,16 @@ class BackupCreateWorker(private val context: Context, workerParams: WorkerParam
                     backupCreatorFactory.create(isAutoBackup = isAutoBackup).backup(uri, options)
                 }
             val local = location.toUri()
-            enviarParaDrive(local)
+            val erroDoDrive = enviarParaDrive(local)
+            // Torii: se o envio ao Drive falhar, avisa — senão o backup na nuvem para sem ninguém perceber
+            if (erroDoDrive != null) {
+                notifier.showBackupError("Google Drive: $erroDoDrive Abra Mais › Google Drive para reconectar.")
+            }
             if (local.scheme == "file") {
                 // Seiten: cópia temporária feita só para mandar ao Drive (botão "Enviar backup agora").
                 // Não dá para compartilhar um arquivo interno pela notificação, então ela é apagada aqui.
                 local.path?.let { java.io.File(it).delete() }
-            } else if (!isAutoBackup) {
+            } else if (!isAutoBackup && erroDoDrive == null) {
                 notifier.showBackupComplete(UniFile.fromUri(context, local)!!)
             }
             Result.success()
@@ -90,15 +94,18 @@ class BackupCreateWorker(private val context: Context, workerParams: WorkerParam
 
     // Seiten: com o Drive ligado, toda cópia (automática ou manual) também vai para a pasta Seiten do Drive.
     // Se falhar, o backup local continua valendo e o erro aparece na tela do Drive.
-    private suspend fun enviarParaDrive(local: Uri) {
+    // Devolve o motivo quando o envio falha (null = enviado, ou Drive desligado).
+    private suspend fun enviarParaDrive(local: Uri): String? {
         val drive = SeitenDrive(context)
-        if (!drive.ativo) return
-        try {
-            val arquivo = UniFile.fromUri(context, local) ?: return
+        if (!drive.ativo) return null
+        return try {
+            val arquivo = UniFile.fromUri(context, local) ?: return "não achei o arquivo do backup."
             val dados = withContext(Dispatchers.IO) { arquivo.openInputStream().use { it.readBytes() } }
             drive.enviar(dados, drive.nomeNoDrive(arquivo.name ?: BackupCreator.getFilename()))
+            null
         } catch (e: Exception) {
             logcat(LogPriority.WARN, e) { "Não foi possível enviar o backup para o Drive" }
+            (e.message ?: e.javaClass.simpleName).trimEnd('.') + "."
         }
     }
 
