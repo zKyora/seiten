@@ -44,6 +44,9 @@ class GetApplicationRelease(
             val newSemVer = newVersion.split(".").map { it.toInt() }
             val oldSemVer = oldVersion.split(".").map { it.toInt() }
 
+            // Torii: a etiqueta é só o número da compilação ("v21") e o app é "1.0.21": compara esse número
+            if (newSemVer.size == 1) return newSemVer[0] > (oldSemVer.lastOrNull() ?: 0)
+
             oldSemVer.mapIndexed { index, i ->
                 if (newSemVer[index] > i) {
                     return true

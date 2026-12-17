@@ -36,20 +36,9 @@ class AppUpdateChecker(
     }
 }
 
-val GITHUB_REPO: String by lazy {
-    if (isNightlyBuildType) {
-        "mihonapp/mihon-preview"
-    } else {
-        "mihonapp/mihon"
-    }
-}
+// Torii: as versões saem em github.com/zKyora/seiten/releases com a etiqueta "v21" (app 1.0.21).
+val GITHUB_REPO: String = "zKyora/seiten"
 
-val RELEASE_TAG: String by lazy {
-    if (isNightlyBuildType) {
-        "r${BuildConfig.COMMIT_COUNT}"
-    } else {
-        "v${BuildConfig.VERSION_NAME}"
-    }
-}
+val RELEASE_TAG: String by lazy { "v" + BuildConfig.VERSION_NAME.substringAfterLast('.') }
 
 val RELEASE_URL = "https://github.com/$GITHUB_REPO/releases/tag/$RELEASE_TAG"

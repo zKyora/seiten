@@ -96,4 +96,29 @@ class GetApplicationReleaseTest {
 
         result shouldBe GetApplicationRelease.Result.NoNewUpdate
     }
+
+    // Torii: etiquetas "v21" comparadas com o app "1.0.20"
+    @Test
+    fun `Torii - etiqueta com numero maior que a compilacao e versao nova`() = runTest {
+        val release = Release("v21", "info", "http://example.com/release_link", "http://example.com/Torii-21.apk")
+        coEvery { releaseService.latest(any()) } returns release
+
+        val result = getApplicationRelease.await(
+            GetApplicationRelease.Arguments(false, false, 0, "1.0.20", "test"),
+        )
+
+        (result is GetApplicationRelease.Result.NewUpdate) shouldBe true
+    }
+
+    @Test
+    fun `Torii - mesma compilacao nao e versao nova`() = runTest {
+        val release = Release("v21", "info", "http://example.com/release_link", "http://example.com/Torii-21.apk")
+        coEvery { releaseService.latest(any()) } returns release
+
+        val result = getApplicationRelease.await(
+            GetApplicationRelease.Arguments(false, false, 0, "1.0.21", "test"),
+        )
+
+        result shouldBe GetApplicationRelease.Result.NoNewUpdate
+    }
 }
