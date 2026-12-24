@@ -5,7 +5,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -16,12 +16,12 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
@@ -40,13 +40,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.kyora.seiten.stats.StatusLeitura
+import dev.kyora.seiten.ui.Folha
+import dev.kyora.seiten.ui.LinhaFolha
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import mihon.app.di.appGraph
+import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.Delete
+import mihon.icons.materialsymbols.rounded.KeyboardArrowDown
 import tachiyomi.data.seiten.SeitenRepository.Meta
 import kotlin.math.roundToInt
 
@@ -138,7 +144,7 @@ fun ObraTorii(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp)
+                    .heightIn(min = 48.dp)
                     .clip(RoundedCornerShape(24.dp))
                     .background(MaterialTheme.colorScheme.primary)
                     .clickable(onClick = onContinuar),
@@ -165,43 +171,22 @@ fun ObraTorii(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(modifier = Modifier.weight(1f)) {
-                    Campo(
-                        rotulo = "Status",
-                        valor = (status?.nome ?: "Adicionar") + " ▾",
-                        destaque = status == null,
-                        onClick = { menuStatus = true },
-                    )
-                    DropdownMenu(expanded = menuStatus, onDismissRequest = { menuStatus = false }) {
-                        StatusLeitura.entries.forEach { s ->
-                            DropdownMenuItem(
-                                text = { Text(s.nome) },
-                                onClick = {
-                                    menuStatus = false
-                                    definirStatus(s)
-                                },
-                            )
-                        }
-                        if (favorita) {
-                            DropdownMenuItem(
-                                text = { Text("Remover da biblioteca") },
-                                onClick = {
-                                    menuStatus = false
-                                    onRemover()
-                                },
-                            )
-                        }
-                    }
-                }
+                Campo(
+                    rotulo = "Status",
+                    valor = status?.nome ?: "Adicionar",
+                    destaque = status == null,
+                    modifier = Modifier.weight(1f),
+                    onClick = { menuStatus = true },
+                )
                 Campo(
                     rotulo = "Sua nota",
-                    valor = meta.nota?.let { "$it / 10" } ?: "Dar nota ▾",
+                    valor = meta.nota?.let { "$it / 10" } ?: "Dar nota",
                     modifier = Modifier.weight(1f),
                     onClick = { editarNota = true },
                 )
                 Campo(
                     rotulo = "Tags",
-                    valor = if (meta.tags.isEmpty()) "Adicionar ▾" else "${meta.tags.size} ▾",
+                    valor = if (meta.tags.isEmpty()) "Adicionar" else "${meta.tags.size}",
                     modifier = Modifier.weight(1f),
                     onClick = { editarTags = true },
                 )
@@ -227,6 +212,32 @@ fun ObraTorii(
                         }
                     }
                 }
+            }
+        }
+    }
+
+    // Torii: o status abre numa folha, como as outras escolhas da obra, em vez do menu suspenso do Mihon
+    if (menuStatus) {
+        Folha(titulo = "Status", aoFechar = { menuStatus = false }) {
+            StatusLeitura.entries.forEach { s ->
+                LinhaFolha(
+                    texto = s.nome,
+                    marcado = favorita && s == statusAtual,
+                    onClick = {
+                        menuStatus = false
+                        definirStatus(s)
+                    },
+                )
+            }
+            if (favorita) {
+                LinhaFolha(
+                    texto = "Remover da biblioteca",
+                    icone = MaterialSymbols.Rounded.Delete,
+                    onClick = {
+                        menuStatus = false
+                        onRemover()
+                    },
+                )
             }
         }
     }
@@ -267,17 +278,28 @@ private fun Campo(
         modifier = modifier
             .clip(RoundedCornerShape(10.dp))
             .clickable(onClick = onClick)
+            .heightIn(min = 48.dp)
             .padding(4.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
     ) {
         Text(rotulo, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(
-            valor,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Bold,
-            color = if (destaque) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                valor,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold,
+                color = if (destaque) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            Icon(
+                imageVector = MaterialSymbols.Rounded.KeyboardArrowDown,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp),
+            )
+        }
     }
 }
 

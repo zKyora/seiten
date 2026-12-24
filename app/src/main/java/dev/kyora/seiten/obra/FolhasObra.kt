@@ -94,7 +94,11 @@ fun FolhaCapitulos(
             versoes.forEach { (nome, total) ->
                 ChaveFolha(
                     texto = nome,
-                    detalhe = if (total > 0) "$total capítulos" else null,
+                    detalhe = when {
+                        total <= 0 -> null
+                        total == 1 -> "1 capítulo"
+                        else -> "$total capítulos"
+                    },
                     ligado = nome !in excluidas,
                     aoMudar = { mostrar -> aoMudarVersoes(trocarVersao(excluidas, disponiveis, nome, mostrar)) },
                 )

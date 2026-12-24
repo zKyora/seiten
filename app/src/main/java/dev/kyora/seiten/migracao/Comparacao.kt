@@ -88,8 +88,6 @@ private sealed interface Estado {
     data class Pronto(val atual: Resumo, val nova: Resumo, val lidoAte: Double) : Estado
 }
 
-private val Verde = Color(0xFF7FD1A8)
-
 /**
  * Torii: compara a obra atual com a escolhida em outra fonte, como no Seiten antigo — até onde cada uma vai,
  * último lançamento, quantos capítulos, buracos na numeração e até onde você leu.
@@ -180,12 +178,12 @@ fun ComparacaoMigracao(atual: Manga, nova: Manga, modifier: Modifier = Modifier)
                         if (cobre) {
                             val frente = b.ultimo - e.lidoAte
                             "Você leu até o ${numero(e.lidoAte)}: esta fonte tem " +
-                                if (frente > 0) "${numero(frente)} capítulos à frente." else "até ele."
+                                if (frente > 0) "${numero(frente)} ${if (frente == 1.0) "capítulo" else "capítulos"} à frente." else "até ele."
                         } else {
                             "Você leu até o ${numero(e.lidoAte)}, mas esta fonte só vai até o ${numero(b.ultimo)}."
                         },
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (cobre) Verde else MaterialTheme.colorScheme.error,
+                        color = if (cobre) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
                         modifier = Modifier.padding(top = 4.dp),
                     )
                 }
@@ -226,7 +224,7 @@ private fun Linha(rotulo: String, atual: String, nova: String, ok: Boolean?) {
             fontWeight = FontWeight.Bold,
             color = when (ok) {
                 null -> MaterialTheme.colorScheme.onSurface
-                true -> Verde
+                true -> MaterialTheme.colorScheme.tertiary
                 false -> MaterialTheme.colorScheme.error
             },
             modifier = Modifier.weight(1f),
